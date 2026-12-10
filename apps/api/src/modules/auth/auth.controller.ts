@@ -1,0 +1,58 @@
+import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import type { Request, Response } from 'express';
+import { APP_CONFIG, type AppConfig } from '../../config/config.module';
+import { AllowMfaPending, AllowMfaSetup, CurrentAuth, Public } from '../../common/auth/decorators';
+import type { AuthContext, AuthUser } from '../../common/auth/auth.types';
+import { clearSessionCookies, setSessionCookies } from '../../common/auth/cookies';
+import { ZodPipe } from '../../common/http/zod-pipe';
+import { AUTH_THROTTLE } from '../../common/http/throttle';
+import { AuthService } from './auth.service';
+import { loginSchema, type LoginInput } from './auth.schemas';
+
+export function requestInfo(req: Request) {
+  return { ip: req.ip, userAgent: req.get('user-agent') };
+}
+
+@ApiTags('auth')
+@Controller('v1/auth')
+@Throttle(AUTH_THROTTLE)
+export class AuthController {
+  constructor(
+    private readonly auth: AuthService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+  ) {}
+
+  @Public()
+  @Post('login')
+  @HttpCode(200)
+  async login(
+    @Body(new ZodPipe(loginSchema)) body: LoginInput,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ user: AuthUser } | { mfaRequired: true }> {
+    const result = await this.auth.login(body.email, body.password, requestInfo(req));
+    setSessionCookies(res, result.sessionToken, this.config);
+    return result.mfaRequired ? { mfaRequired: true } : { user: result.user };
+  }
+
+  @AllowMfaPending()
+  @AllowMfaSetup()
+  @Post('logout')
+  @HttpCode(204)
+  async logout(
+    @CurrentAuth() auth: AuthContext,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.auth.logout(auth.session.id, auth.user.id, req.ip);
+    clearSessionCookies(res, this.config);
+  }
+
+  @AllowMfaSetup()
+  @Get('me')
+  me(@CurrentAuth() auth: AuthContext): { user: AuthUser } {
+    return { user: auth.user };
+  }
+}

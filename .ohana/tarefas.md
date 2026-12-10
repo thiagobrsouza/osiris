@@ -32,8 +32,8 @@
 ## Fase 3: Acesso e contas
 
 - [x] **T012** Modelo `User`, `Session`, `UserToken`, `MfaRecoveryCode`, `AuditLog`, `Setting(security)`; seed com admin, gerente, analistas e requisitantes de exemplo · H01, H05 · T008 · migração + seed. ✔ migração access_accounts (Client, User, UserClient, Session, UserToken, MfaRecoveryCode, AuditLog); seed idempotente com 3 clientes e 7 usuários (senha de SEED_USER_PASSWORD, nunca em produção); Argon2id, AES-256-GCM, CNPJ e configuração de segurança padrão.
-- [~] **T013** Login/logout com sessão em banco, cookie httpOnly, CSRF, Argon2id, bloqueio após 5 falhas, rate limit, expiração por inatividade · H01 · T012 · testes de integração dos critérios de H01.
-- [ ] **T014** Guard de permissões (matriz RBAC) e escopo de cliente reutilizável · H05 (matriz) · T013 · testes unitários da matriz completa.
+- [x] **T013** Login/logout com sessão em banco, cookie httpOnly, CSRF, Argon2id, bloqueio após 5 falhas, rate limit, expiração por inatividade · H01 · T012 · testes de integração dos critérios de H01. ✔ SessionGuard global (nega por padrão, @Public), cookies osiris_session (httpOnly) e osiris_csrf (HMAC), bloqueio por falhas seguidas, inatividade configurável + limite absoluto de 7 dias, rate limit geral e em /auth, auditoria mínima; 17 testes de integração.
+- [~] **T014** Guard de permissões (matriz RBAC) e escopo de cliente reutilizável · H05 (matriz) · T013 · testes unitários da matriz completa.
 - [ ] **T015** Mailer (SMTP / memória / Mailpit) + modelos de e-mail pt-BR · H02, H03 · T012 · e-mail aparece no Mailpit em dev; teste com adapter em memória.
 - [ ] **T016** Convite e ativação de conta; reenviar convite · H03 · T014, T015 · testes de H03.
 - [ ] **T017** Recuperação de senha por código · H02 · T015 · testes de H02.

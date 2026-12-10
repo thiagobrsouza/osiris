@@ -1,7 +1,14 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { APP_CONFIG, ConfigModule, type AppConfig } from './config/config.module';
+import { SessionGuard } from './common/auth/session.guard';
+import { THROTTLE_TTL_MS } from './common/http/throttle';
+import { AuditModule } from './modules/audit/audit.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { SettingsModule } from './modules/settings/settings.module';
 import { SystemModule } from './modules/system/system.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -50,9 +57,23 @@ export const LOG_REDACT_PATHS = [
         },
       }),
     }),
+    ThrottlerModule.forRootAsync({
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => [
+        { name: 'default', ttl: THROTTLE_TTL_MS, limit: config.RATE_LIMIT_PER_MINUTE },
+      ],
+    }),
     PrismaModule,
+    SettingsModule,
+    AuditModule,
+    AuthModule,
     HealthModule,
     SystemModule,
+  ],
+  providers: [
+    // Ordem importa: primeiro o limite de requisições, depois a sessão.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: SessionGuard },
   ],
 })
 export class AppModule {}
