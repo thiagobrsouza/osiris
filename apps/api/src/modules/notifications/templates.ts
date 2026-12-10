@@ -1,0 +1,83 @@
+/** Modelos de e-mail em pt-BR (texto e HTML). Todo valor dinâmico passa por escapeHtml. */
+
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export interface RenderedEmail {
+  subject: string;
+  text: string;
+  html: string;
+}
+
+function layout(title: string, bodyHtml: string): string {
+  return `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head>
+<body style="margin:0;background:#f8f9fb;font-family:'Segoe UI',Arial,sans-serif;color:#191c1e">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border:1px solid #bdc9c6;border-radius:12px">
+<tr><td style="padding:24px 32px;border-bottom:1px solid #eceef0;font-weight:700;font-size:18px;color:#0e4e41">Osiris</td></tr>
+<tr><td style="padding:24px 32px;font-size:14px;line-height:22px">${bodyHtml}</td></tr>
+<tr><td style="padding:16px 32px;border-top:1px solid #eceef0;font-size:12px;color:#3e4947">Mensagem automática do Osiris. Se você não esperava este e-mail, ignore-o.</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+function button(href: string, label: string): string {
+  return `<p style="margin:24px 0"><a href="${escapeHtml(href)}" style="background:#0e4e41;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;display:inline-block;font-weight:600">${escapeHtml(label)}</a></p>`;
+}
+
+/** H03: convite com link de ativação. */
+export function inviteEmail(input: {
+  name: string;
+  link: string;
+  expiresHours: number;
+}): RenderedEmail {
+  const subject = 'Seu acesso ao Osiris';
+  const text = [
+    `Olá, ${input.name}.`,
+    '',
+    'Você foi convidado para acessar o Osiris. Para ativar a conta e definir sua senha, abra o link:',
+    input.link,
+    '',
+    `O link vale por ${input.expiresHours} horas. Se expirar, peça um novo convite a quem cadastrou você.`,
+  ].join('\n');
+  const html = layout(
+    subject,
+    `<p>Olá, ${escapeHtml(input.name)}.</p>
+<p>Você foi convidado para acessar o Osiris. Para ativar a conta e definir sua senha, use o botão abaixo.</p>
+${button(input.link, 'Ativar minha conta')}
+<p style="font-size:12px;color:#3e4947">O link vale por ${input.expiresHours} horas. Se o botão não funcionar, copie este endereço no navegador:<br>${escapeHtml(input.link)}</p>`,
+  );
+  return { subject, text, html };
+}
+
+/** H02: código de recuperação de senha. */
+export function passwordResetEmail(input: {
+  name: string;
+  code: string;
+  minutes: number;
+}): RenderedEmail {
+  const subject = `Código para redefinir sua senha: ${input.code}`;
+  const text = [
+    `Olá, ${input.name}.`,
+    '',
+    `Seu código para redefinir a senha do Osiris é: ${input.code}`,
+    '',
+    `Ele vale por ${input.minutes} minutos e só pode ser usado uma vez.`,
+    'Se não foi você que pediu, ignore este e-mail: sua senha continua a mesma.',
+  ].join('\n');
+  const html = layout(
+    'Redefinir senha',
+    `<p>Olá, ${escapeHtml(input.name)}.</p>
+<p>Seu código para redefinir a senha do Osiris é:</p>
+<p style="font-family:'Courier New',monospace;font-size:28px;letter-spacing:6px;font-weight:700;color:#0e4e41;margin:16px 0">${escapeHtml(input.code)}</p>
+<p>Ele vale por ${input.minutes} minutos e só pode ser usado uma vez.</p>
+<p style="font-size:12px;color:#3e4947">Se não foi você que pediu, ignore este e-mail: sua senha continua a mesma.</p>`,
+  );
+  return { subject, text, html };
+}

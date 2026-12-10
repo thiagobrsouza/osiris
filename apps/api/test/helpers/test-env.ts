@@ -10,6 +10,7 @@ export const TEST_ENV = {
   SESSION_SECRET: 'test-session-secret-with-at-least-32-chars',
   RATE_LIMIT_PER_MINUTE: '100000',
   AUTH_RATE_LIMIT_PER_MINUTE: '100000',
+  MAIL_TRANSPORT: 'memory',
   SMTP_HOST: 'localhost',
   SMTP_PORT: '1025',
   SMTP_SECURE: 'false',

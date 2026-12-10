@@ -10,6 +10,7 @@ import { THROTTLE_TTL_MS } from './common/http/throttle';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { SystemModule } from './modules/system/system.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -69,6 +70,7 @@ export const LOG_REDACT_PATHS = [
     SettingsModule,
     AuthCommonModule,
     AuditModule,
+    NotificationsModule,
     AuthModule,
     HealthModule,
     SystemModule,

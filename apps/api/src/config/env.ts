@@ -19,6 +19,8 @@ export const envSchema = z.object({
   SESSION_SECRET: z.string().min(32, 'deve ter pelo menos 32 caracteres (gere com `run setup`)'),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(10).default(600),
   AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(10),
+  /** smtp (padrão) ou memory (testes automatizados). */
+  MAIL_TRANSPORT: z.enum(['smtp', 'memory']).default('smtp'),
   SMTP_HOST: z.string().min(1),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535),
   SMTP_SECURE: booleanString,
