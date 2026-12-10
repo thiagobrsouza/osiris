@@ -70,7 +70,10 @@ export class ClientsService {
     private readonly audit: AuditService,
   ) {}
 
-  async list(user: AuthUser, filter: ListClientsInput): Promise<Page<ClientView>> {
+  async list(
+    user: AuthUser,
+    filter: ListClientsInput,
+  ): Promise<Page<ClientView> & { totals: { active: number; archived: number } }> {
     const scope = await this.scopes.forUser(user);
     const digits = filter.search?.replace(/\D/g, '');
     const where: Prisma.ClientWhereInput = {
@@ -87,7 +90,8 @@ export class ClientsService {
           : {},
       ],
     };
-    const [rows, total] = await this.prisma.$transaction([
+    const inScope = clientWhere(scope, 'id') as Prisma.ClientWhereInput;
+    const [rows, total, active, archived] = await this.prisma.$transaction([
       this.prisma.client.findMany({
         where,
         select: clientSelect,
@@ -95,8 +99,16 @@ export class ClientsService {
         ...skipTake(filter.page, filter.pageSize),
       }),
       this.prisma.client.count({ where }),
+      this.prisma.client.count({ where: { AND: [inScope, { archivedAt: null }] } }),
+      this.prisma.client.count({ where: { AND: [inScope, { archivedAt: { not: null } }] } }),
     ]);
-    return { items: rows.map(toView), page: filter.page, pageSize: filter.pageSize, total };
+    return {
+      items: rows.map(toView),
+      page: filter.page,
+      pageSize: filter.pageSize,
+      total,
+      totals: { active, archived },
+    };
   }
 
   async get(user: AuthUser, id: string): Promise<ClientView> {

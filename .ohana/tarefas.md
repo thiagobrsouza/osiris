@@ -46,8 +46,8 @@
 
 - [x] **T022** Clientes: API (CNPJ validado, informações adicionais, arquivar, exclusão bloqueada em uso) + isolamento por analista · H06 · T014 · testes de H06 e de isolamento. ✔ /clients (lista com busca nome/CNPJ, paginação, aba arquivados; criar/editar com CNPJ validado e normalizado, 409 repetido; informações adicionais chave/valor; arquivar/desarquivar; excluir só gerente/admin, levando os requisitantes); escopo por cliente com 404; quem cadastra passa a ver o cliente; `clientUsage()` recebe as contagens de chamados/ativos/licenças nas T026/T037/T038 (bloqueio 422); 7 testes de integração.
 - [x] **T023** Requisitantes: API (cadastro, convite opcional, reenviar, inativar) · H07 · T016, T022 · testes de H07. ✔ /clients/:id/requesters (lista com status e busca, cadastro Pendente com convite opcional), /requesters/:id (editar, inativar/reativar com revogação de sessões, excluir só gerente/admin); reenvio via /users/:id/invite; 409 e-mail repetido; anonimizado não editável; escopo 404; `requesterUsage()` recebe a contagem de chamados na T027; 8 testes de integração.
-- [~] **T024** Tela de clientes e requisitantes · H06, H07 · T011, T022, T023 · conforme `docs/design/clientes_os_ris`.
-- [ ] **T025** Anonimização LGPD (API + ação na tela) · H08 · T023 · testes de H08.
+- [x] **T024** Tela de clientes e requisitantes · H06, H07 · T011, T022, T023 · conforme `docs/design/clientes_os_ris`. ✔ Tela Clientes (carteira com abas Ativos/Arquivados e contagem, busca nome/CNPJ, detalhe com informações adicionais, cadastrar/editar com máscara de CNPJ, arquivar/desarquivar, excluir só gerente/admin) e Requisitantes (abas Ativos/Inativos; adicionar com convite, editar, reenviar, inativar/reativar, excluir); "arquivar requisitante" do design = inativar (H07); 8 testes de tela; verificado no navegador.
+- [~] **T025** Anonimização LGPD (API + ação na tela) · H08 · T023 · testes de H08.
 
 ## Fase 5: Chamados
 

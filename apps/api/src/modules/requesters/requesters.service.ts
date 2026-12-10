@@ -34,6 +34,11 @@ export interface RequesterView {
   createdAt: Date;
 }
 
+const GROUPS: Record<'current' | 'inactive', UserStatus[]> = {
+  current: ['ACTIVE', 'PENDING'],
+  inactive: ['INACTIVE', 'ANONYMIZED'],
+};
+
 const EMAIL_TAKEN = 'Já existe um usuário com este e-mail.';
 
 const select = {
@@ -77,12 +82,12 @@ export class RequestersService {
     user: AuthUser,
     clientId: string,
     filter: ListRequestersInput,
-  ): Promise<Page<RequesterView>> {
+  ): Promise<Page<RequesterView> & { totals: { current: number; inactive: number } }> {
     await this.assertClient(user, clientId);
     const where: Prisma.UserWhereInput = {
       role: 'REQUESTER',
       clientId,
-      status: filter.status,
+      status: filter.status ?? (filter.group ? { in: GROUPS[filter.group] } : undefined),
       ...(filter.search
         ? {
             OR: [
@@ -92,7 +97,8 @@ export class RequestersService {
           }
         : {}),
     };
-    const [rows, total] = await this.prisma.$transaction([
+    const base = { role: 'REQUESTER' as const, clientId };
+    const [rows, total, current, inactive] = await this.prisma.$transaction([
       this.prisma.user.findMany({
         where,
         select,
@@ -100,8 +106,16 @@ export class RequestersService {
         ...skipTake(filter.page, filter.pageSize),
       }),
       this.prisma.user.count({ where }),
+      this.prisma.user.count({ where: { ...base, status: { in: GROUPS.current } } }),
+      this.prisma.user.count({ where: { ...base, status: { in: GROUPS.inactive } } }),
     ]);
-    return { items: rows.map(toView), page: filter.page, pageSize: filter.pageSize, total };
+    return {
+      items: rows.map(toView),
+      page: filter.page,
+      pageSize: filter.pageSize,
+      total,
+      totals: { current, inactive },
+    };
   }
 
   async get(user: AuthUser, id: string): Promise<RequesterView> {

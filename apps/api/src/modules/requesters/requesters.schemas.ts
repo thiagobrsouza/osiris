@@ -33,6 +33,8 @@ export type UpdateRequesterInput = z.infer<typeof updateRequesterSchema>;
 
 export const listRequestersSchema = paginationSchema.extend({
   status: z.enum(['PENDING', 'ACTIVE', 'INACTIVE', 'ANONYMIZED']).optional(),
+  /** Abas da tela: atuais (ativos e pendentes) ou inativos (inclui anonimizados). */
+  group: z.enum(['current', 'inactive']).optional(),
   search: z.string().trim().max(120).optional(),
 });
 export type ListRequestersInput = z.infer<typeof listRequestersSchema>;

@@ -102,6 +102,7 @@ describe('H06: clientes', () => {
     expect((await agent.get('/api/v1/clients').expect(200)).body.total).toBe(2);
     const tab = await agent.get('/api/v1/clients?archived=true').expect(200);
     expect(tab.body.items.map((c: { id: string }) => c.id)).toEqual([vida.id]);
+    expect(tab.body.totals).toEqual({ active: 2, archived: 1 });
     await agent.delete(`/api/v1/clients/${vida.id}/archive`).expect(200);
     expect((await agent.get('/api/v1/clients').expect(200)).body.total).toBe(3);
     expect(
