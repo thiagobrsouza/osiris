@@ -1,0 +1,10 @@
+node_modules
+dist
+.next
+coverage
+package-lock.json
+docs/design
+apps/api/prisma/migrations
+*.md
+ohana
+.ohana

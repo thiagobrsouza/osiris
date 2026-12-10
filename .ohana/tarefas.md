@@ -15,7 +15,7 @@
 ## Fase 1: Fundação (esqueleto que anda)
 
 - [x] **T001** Base do repositório: `.gitignore`, `.gitattributes`, `.nvmrc` (26), `.env.example`, `README.md` inicial, `CHANGELOG.md` (0.1.0) · — · — · arquivos existem; `git status` limpo após commit. ✔ Base criada: .gitignore, .gitattributes, .nvmrc 26, .env.example, README e CHANGELOG.
-- [ ] **T002** Monorepo npm workspaces (`apps/api`, `apps/web`), TypeScript 6, ESLint + Prettier na raiz · — · T001 · `npm run lint` e `npm run format:check` passam.
+- [x] **T002** Monorepo npm workspaces (`apps/api`, `apps/web`), TypeScript 6, ESLint + Prettier na raiz · — · T001 · `npm run lint` e `npm run format:check` passam. ✔ Workspaces, TypeScript 6.0, ESLint 10 + Prettier; dependências instaladas; scripts de instalação revisados (allowScripts).
 - [ ] **T003** API NestJS: config validada com zod (falha sem variável), logs pino JSON com redação, helmet, `/health` e `/health/ready`, OpenAPI em `/api/docs` (dev) · — · T002 · API sobe e responde `/health`; teste unitário da config.
 - [ ] **T004** Prisma 7 + PostgreSQL: schema inicial (`Setting`), primeira migração, seed idempotente, `GET /api/v1/hello` lendo do banco · — · T003 · migração aplica do zero; teste de integração no `db-test` lê o valor do seed.
 - [ ] **T005** Web Next.js: página inicial que chama `/api/v1/hello` (rewrite `/api` em dev) e mostra o dado do banco; tokens base em `tokens.css`; textos em `messages/pt-BR.ts`; logo placeholder em `assets/brand/logo.svg` · — · T004 · tela → API → banco funcionando; teste de componente.
