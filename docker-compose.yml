@@ -1,0 +1,81 @@
+# Ambiente de desenvolvimento. Use a CLI: `run dev` (sobe tudo) ou `run test` (usa db-test).
+name: osiris
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-osiris}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: ${POSTGRES_DB:-osiris}
+      TZ: America/Sao_Paulo
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Banco descartável dos testes de integração (dados em memória).
+  db-test:
+    image: postgres:18-alpine
+    profiles: ['test']
+    environment:
+      POSTGRES_USER: osiris
+      POSTGRES_PASSWORD: osiris_test
+      POSTGRES_DB: osiris_test
+    ports:
+      - '127.0.0.1:5433:5432'
+    tmpfs:
+      - /var/lib/postgresql
+    command:
+      ['postgres', '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U osiris -d osiris_test']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Captura os e-mails enviados em desenvolvimento: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+  # Aplicação em contêineres, como em produção (`run start`). No `run dev` elas rodam fora do Docker, com recarga.
+  api:
+    profiles: ['app']
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-osiris}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-osiris}
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${API_PORT:-3001}:3001'
+
+  web:
+    profiles: ['app']
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      API_INTERNAL_URL: http://api:3001
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${WEB_PORT:-3000}:3000'
+
+volumes:
+  db-data:

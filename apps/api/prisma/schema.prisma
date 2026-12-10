@@ -1,0 +1,24 @@
+// Modelo de dados do Osiris. Diagrama e convenções: .ohana/plano.md (seção 3).
+// Toda mudança vira migração versionada (`prisma migrate dev`).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Configurações do sistema por chave (fluxo de tickets, alertas, e-mail, segurança).
+model Setting {
+  key       String   @id
+  value     Json
+  /// Segredos (senhas SMTP/IMAP) criptografados com AES-256-GCM.
+  secretEnc Bytes?   @map("secret_enc")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("settings")
+}

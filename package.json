@@ -20,11 +20,14 @@
     "test:unit": "npm run test:unit --workspaces --if-present",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
-    "audit:deps": "npm audit --audit-level=high"
+    "audit:deps": "npm audit --audit-level=high",
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm run dev -w @osiris/api\" \"npm run dev -w @osiris/web\"",
+    "db:generate": "npm run db:generate -w @osiris/api"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
