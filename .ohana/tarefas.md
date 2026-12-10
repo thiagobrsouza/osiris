@@ -14,7 +14,7 @@
 
 ## Fase 1: Fundação (esqueleto que anda)
 
-- [ ] **T001** Base do repositório: `.gitignore`, `.gitattributes`, `.nvmrc` (26), `.env.example`, `README.md` inicial, `CHANGELOG.md` (0.1.0) · — · — · arquivos existem; `git status` limpo após commit.
+- [x] **T001** Base do repositório: `.gitignore`, `.gitattributes`, `.nvmrc` (26), `.env.example`, `README.md` inicial, `CHANGELOG.md` (0.1.0) · — · — · arquivos existem; `git status` limpo após commit. ✔ Base criada: .gitignore, .gitattributes, .nvmrc 26, .env.example, README e CHANGELOG.
 - [ ] **T002** Monorepo npm workspaces (`apps/api`, `apps/web`), TypeScript 6, ESLint + Prettier na raiz · — · T001 · `npm run lint` e `npm run format:check` passam.
 - [ ] **T003** API NestJS: config validada com zod (falha sem variável), logs pino JSON com redação, helmet, `/health` e `/health/ready`, OpenAPI em `/api/docs` (dev) · — · T002 · API sobe e responde `/health`; teste unitário da config.
 - [ ] **T004** Prisma 7 + PostgreSQL: schema inicial (`Setting`), primeira migração, seed idempotente, `GET /api/v1/hello` lendo do banco · — · T003 · migração aplica do zero; teste de integração no `db-test` lê o valor do seed.
