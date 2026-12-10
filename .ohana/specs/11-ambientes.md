@@ -30,6 +30,8 @@ DNS OK, certificados iremos usar dois métodos: lets encrypt e simular também c
 
 **Decisão:** Caddy como proxy reverso com HTTPS automático (Let's Encrypt), compatível com Cloudflare em modo proxy. Em dev, Mailpit captura e-mails. Ver ADR-013.
 
+**Docker no Windows:** Docker Engine dentro do WSL; a CLI usa `wsl docker` quando não há Docker no Windows (ADR-026).
+
 ## Diretrizes para o agente
 
 - Dockerfile multi-stage, imagem final enxuta, usuário não-root e health check.

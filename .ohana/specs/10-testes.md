@@ -17,7 +17,7 @@ Testes só nas partes críticas
 
 ## Ferramentas de teste preferidas
 
-Vitest (API e web), Supertest, Testcontainers (PostgreSQL real), Testing Library, ESLint, Prettier, `tsc --noEmit`, `npm audit`. Ver ADR-014.
+Vitest (API e web), Supertest, PostgreSQL real em contêiner do docker compose (`db-test`), Testing Library, ESLint, Prettier, `tsc --noEmit`, `npm audit`. Ver ADR-014 e ADR-026.
 
 ## Verificações automáticas
 

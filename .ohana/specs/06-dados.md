@@ -26,8 +26,10 @@ Prisma
 - Requisitante e Usuário são a mesma entidade `User` com perfil REQUESTER, `clientId` e telefone (ADR-004).
 - Cliente ganha "informações adicionais" chave/valor (ADR-019).
 - Licença ganha `clientId`; ativo ganha responsável opcional; ambos ganham `archivedAt`; associação ativo ↔ licença (N:N) controla a quantidade disponível (ADR-018).
-- Chamado ganha número sequencial, cliente, descrição, status configurável, interações (respostas públicas e notas internas), histórico de mudanças e tempos de resolução (ADR-009).
-- Novas entidades: status e regras de chamado, artigo da KB, GMUD, sessão, token de API, convite/reset, configuração, auditoria (ADR-006/008/011/020).
+- Chamado ganha protocolo `INC-<n>`, cliente, descrição, prioridade, ativo vinculado opcional, status configurável, interações (respostas públicas e notas internas), histórico de mudanças e tempos de resolução (ADR-029, ADR-031).
+- Ativo ganha patrimônio `AST-<n>`, serial, status (Em operação, Manutenção); GMUD ganha código `GMUD-<n>`, risco e aprovação opcional do requisitante (ADR-030, ADR-031).
+- Cliente e usuário podem ser arquivados (ADR-027).
+- Novas entidades: status e regras de chamado, artigo da KB, GMUD, sessão, token de API, convite/código de recuperação, configuração, auditoria (ADR-006/008/011/030).
 - Diagrama `erDiagram` completo: Fase 2 (`.ohana/plano.md`), replicado aqui antes das migrações.
 
 ## Versionar o banco com migrações?

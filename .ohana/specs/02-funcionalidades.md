@@ -54,9 +54,9 @@ Sim
 
 ## Decisões que complementam esta spec
 
-Interpretações registradas em [`decisoes.md`](../decisoes.md): "empresa" = Cliente (ADR-003), usuários e requisitantes na mesma tabela (ADR-004), permissões (ADR-005), fluxo de chamados configurável (ADR-009), respostas por e-mail via IMAP (ADR-010), auditoria (ADR-011), inventário (ADR-018), informações opcionais do cliente (ADR-019), KB e GMUD (ADR-020), importação (ADR-022).
+Interpretações registradas em [`decisoes.md`](../decisoes.md): "empresa" = Cliente (ADR-003), usuários e requisitantes na mesma tabela (ADR-004), permissões (ADR-005), fluxo de chamados configurável (ADR-029), referência visual das telas (ADR-027), respostas por e-mail via IMAP (ADR-010), auditoria (ADR-011), inventário (ADR-018), informações opcionais do cliente (ADR-019), KB e GMUD (ADR-030), alertas e inventário (ADR-031), importação (ADR-022).
 
-**Escopo desta entrega (proposto, aguardando aprovação):** as 5 funcionalidades essenciais acima **e** os objetivos da spec 01 que têm entidades ou fluxos definidos (clientes, catálogo, ativos, licenças, vencimentos, KB, GMUD, configurações, API). Desejáveis só depois.
+**Escopo desta entrega (aprovado em 2026-12-10):** as 5 funcionalidades essenciais acima **e** os objetivos da spec 01 que têm entidades ou fluxos definidos (clientes, catálogo, ativos, licenças, vencimentos, KB, GMUD, configurações, API). Desejáveis só depois.
 
 ## Matriz de permissões
 
@@ -91,14 +91,14 @@ Legenda de prioridade: **E** = essencial (lista acima) · **O** = objetivo da sp
 - Quando clica em "Sair", então a sessão é revogada no servidor.
 
 **H02 (E): Recuperar senha.** Como usuário, quero redefinir minha senha por e-mail.
-- Dado um e-mail cadastrado e ativo, quando pede a recuperação, então recebe um link de uso único válido por 1 h.
+- Dado um e-mail cadastrado e ativo, quando pede a recuperação, então recebe um código de 6 dígitos, de uso único, válido por 15 min, e informa o código com a nova senha na mesma tela.
 - Dado um e-mail não cadastrado, quando pede, então vê a mesma mensagem de sucesso (sem revelar se existe) e nada é enviado.
-- Dado link expirado ou já usado, quando abre, então vê "Link inválido ou expirado" com opção de pedir outro.
+- Dado código errado, expirado ou já usado, quando informa, então vê "Código inválido ou expirado" com opção de pedir outro; após 5 erros o código é invalidado.
 - Quando redefine a senha, então todas as sessões anteriores são revogadas.
 
 **H03 (E): Convite e ativação de conta.** Como admin ou analista, ao cadastrar um usuário quero que ele receba um convite por e-mail.
 - Dado um novo analista/gerente/admin (cadastrado pelo admin) ou requisitante (cadastrado por analista+), quando salvo, então é criado com status "Convidado" e recebe e-mail com link válido por 72 h.
-- Quando abre o link e define uma senha que cumpre a política (mín. 12 caracteres), então a conta fica "Ativa" e ele entra no sistema.
+- Quando abre o link e define uma senha que cumpre a política (padrão mín. 12 caracteres, configurável, nunca menos de 8), então a conta fica "Ativa" e ele entra no sistema.
 - Dado link expirado, quando abre, então vê a mensagem e quem o cadastrou pode **reenviar o convite** (o link anterior deixa de valer).
 - Dado e-mail já cadastrado, quando tenta cadastrar, então vê "Já existe um usuário com este e-mail".
 
@@ -107,12 +107,14 @@ Legenda de prioridade: **E** = essencial (lista acima) · **O** = objetivo da sp
 - Dado MFA ativo, quando entra com senha correta, então precisa informar o código de 6 dígitos ou um código de recuperação.
 - Dado código errado 5 vezes, então a tentativa de login é cancelada e auditada.
 - Dado código de recuperação já usado, quando informado, então é recusado.
+- Quando desativa o MFA no perfil, então precisa confirmar com a senha atual e um código válido.
+- Quando o admin marca "Ativar MFA (TOTP)" ao cadastrar ou editar um usuário interno, então esse usuário é obrigado a configurar o MFA no primeiro acesso.
 - Quando o admin redefine o MFA de um usuário, então o MFA é removido e a ação é auditada.
 - Requisitantes não veem a opção de MFA.
 
 **H05 (E): Gestão de usuários internos.** Como admin, quero gerir analistas, gerentes e admins.
 - Quando cria/edita um usuário, então define nome, e-mail, perfil, status e clientes associados (lista ou "todos").
-- Quando inativa um usuário, então suas sessões são revogadas e ele não entra mais.
+- Quando arquiva um usuário, então suas sessões são revogadas e ele não entra mais; a lista mostra totais, convites pendentes e arquivados, com filtro por perfil e status.
 - Dado que é o único admin ativo, quando tenta se inativar ou mudar o próprio perfil, então a ação é bloqueada.
 - Dado gerente ou analista, quando acessa a gestão de usuários internos, então recebe 403.
 
@@ -122,11 +124,12 @@ Legenda de prioridade: **E** = essencial (lista acima) · **O** = objetivo da sp
 - Quando cria um cliente com nome e CNPJ válido (dígitos verificadores), logradouro, notas e informações adicionais (chave/valor), então ele aparece na lista.
 - Dado CNPJ inválido ou já cadastrado, então vê o erro no campo.
 - Dado analista, quando tenta excluir um cliente, então a opção não aparece e a API responde 403.
-- Dado gerente/admin, quando exclui um cliente com chamados, ativos ou licenças, então é bloqueado com a orientação de inativar em vez de excluir.
+- Quando arquivo um cliente, então ele vai para a aba "Arquivados", seus requisitantes não abrem novos chamados e ele pode ser desarquivado.
+- Dado gerente/admin, quando exclui um cliente com chamados, ativos ou licenças, então é bloqueado com a orientação de arquivar em vez de excluir.
 - Lista com busca por nome/CNPJ, paginação e estados vazio/carregando/erro.
 
 **H07 (E): Requisitantes.** Como analista, quero cadastrar contatos de um cliente como requisitantes.
-- Quando cadastra nome, e-mail e telefone (opcional) em um cliente, então o requisitante é criado como "Convidado" e recebe o convite (H03).
+- Quando cadastra nome, e-mail e telefone (opcional) em um cliente, então o requisitante é criado como "Pendente" e, se "Enviar convite por e-mail" estiver marcado, recebe o convite (H03); a lista mostra status (Ativo, Pendente, Inativo) e a ação "Reenviar" convite.
 - Quando inativa um requisitante, então ele não entra mais e e-mails dele não abrem/atualizam chamados.
 - Dado analista não associado ao cliente, então não vê nem altera seus requisitantes (404).
 
@@ -138,7 +141,7 @@ Legenda de prioridade: **E** = essencial (lista acima) · **O** = objetivo da sp
 ### Chamados (requisitante)
 
 **H09 (E): Abrir chamado.** Como requisitante, quero abrir um chamado.
-- Quando informo assunto (obrigatório, até 200 caracteres), descrição (obrigatória) e urgência (Baixa, Média, Alta, Crítica), então o chamado é criado no status inicial, com número `OS-<n>`, vinculado ao meu cliente, e recebo e-mail de confirmação.
+- Quando informo assunto (obrigatório, até 200 caracteres), descrição (obrigatória) e urgência (Baixa, Média, Alta; "Crítica" só o analista define), então o chamado é criado no status "Aberto", com protocolo `INC-<n>`, vinculado ao meu cliente, e recebo e-mail de confirmação.
 - Dado campos obrigatórios vazios, então vejo os erros nos campos e nada é criado.
 - O analista também pode abrir chamado em nome de um requisitante (H13).
 
@@ -157,9 +160,9 @@ Legenda de prioridade: **E** = essencial (lista acima) · **O** = objetivo da sp
 - Dado chamado fechado há mais de 7 dias, então a opção de reabrir não aparece e a API responde 422 com orientação de abrir um novo chamado.
 
 **H13 (E): Comunicação por e-mail.** Como requisitante, quero receber as atualizações e responder por e-mail.
-- Quando o analista responde publicamente, muda o status ou o sistema envia uma cobrança, então recebo e-mail com o número `[OS-<n>]` no assunto e o conteúdo.
+- Quando o analista responde publicamente, muda o status ou o sistema envia uma cobrança, então recebo e-mail com o protocolo `[INC-<n>]` no assunto e o conteúdo.
 - Quando respondo esse e-mail, então em até 2 min a resposta (sem o texto citado) entra no histórico como se fosse pela web (H11).
-- Dado e-mail de remetente diferente do requisitante do chamado, ou sem número válido, então é ignorado e registrado nos logs técnicos (nada é criado).
+- Dado e-mail de remetente diferente do requisitante do chamado, ou sem protocolo válido, então é ignorado e registrado nos logs técnicos (nada é criado).
 - Dado resposta por e-mail a chamado fechado dentro do prazo de reabertura, então o chamado é reaberto; fora do prazo, o requisitante recebe e-mail orientando abrir novo chamado.
 - Dado IMAP não configurado, então o envio continua funcionando e a tela de configurações mostra "Recebimento por e-mail desativado".
 
@@ -168,10 +171,11 @@ Legenda de prioridade: **E** = essencial (lista acima) · **O** = objetivo da sp
 **H14 (E): Fila de chamados.** Como analista, quero ver os chamados dos meus clientes.
 - Quando acesso "Chamados", então vejo os chamados dos clientes associados a mim, com filtros (status, urgência, cliente, analista, "atribuídos a mim", "sem responsável"), busca e ordenação.
 - Dado chamado de cliente não associado, então não aparece e o acesso direto responde 404.
-- Quando abro chamado em nome de um requisitante, então escolho cliente e requisitante e o requisitante recebe o e-mail de confirmação.
+- Quando abro chamado em nome de um requisitante, então escolho cliente, requisitante e, opcionalmente, um ativo vinculado, e o requisitante recebe o e-mail de confirmação.
+- O topo da fila mostra totais: na fila, em atendimento, aguardando cliente.
 
 **H15 (E): Modificar e direcionar chamado.** Como analista, quero alterar o chamado e direcioná-lo a outro analista.
-- Quando altero assunto, urgência, status, cliente/requisitante ou responsável, então a mudança é salva e registrada no histórico do chamado (quem, quando, de → para).
+- Quando altero assunto, prioridade, status, cliente/requisitante, ativo vinculado (do mesmo cliente) ou responsável, então a mudança é salva e registrada no histórico do chamado (quem, quando, de → para).
 - Quando atribuo a outro analista, então ele recebe e-mail; só posso escolher analistas associados ao cliente do chamado.
 - Quando escrevo uma resposta pública, então o requisitante recebe e-mail; quando escrevo uma nota interna, então ela só aparece para usuários internos.
 - Dado edição simultânea (outro analista salvou antes), então vejo aviso de conflito e recarrego antes de salvar (controle por versão).
@@ -183,16 +187,17 @@ Legenda de prioridade: **E** = essencial (lista acima) · **O** = objetivo da sp
 - Dado chamado aberto, então mostra o tempo decorrido até agora.
 
 **H17 (E): Automação por inatividade e fechamento automático.** Como gerente, quero que os chamados avancem sozinhos quando não há interação.
-- Dado chamado em "Aguardando requisitante" sem resposta há 2 e 5 dias (padrão), então o requisitante recebe e-mail de cobrança, registrado no histórico.
-- Dado chamado aberto sem nenhuma interação (requisitante ou analista) há 7 dias, então ele é fechado automaticamente com a nota "Fechado automaticamente por inatividade" e o requisitante é avisado.
-- Dado chamado "Novo" sem atuação de analista há 1 dia (padrão), então os gerentes recebem alerta por e-mail.
+- Dado chamado "Aberto" há 1 dia (padrão) sem mudança, então passa para o status da 1ª transição (padrão "Em atendimento").
+- Dado chamado sem retorno do requisitante há 2 dias (padrão), então passa para "Aguardando retorno" e o requisitante recebe e-mail de cobrança, registrado no histórico.
+- Dado chamado sem interação do requisitante há 7 dias (padrão, conforme a spec), então passa para "Encerrado sem resposta" com a nota "Encerrado automaticamente por falta de retorno" e, se a opção estiver ligada, o requisitante é avisado por e-mail.
 - Quando qualquer interação acontece, então a contagem reinicia.
 - O job é idempotente: rodar duas vezes não duplica cobranças nem mudanças.
 
 **H18 (E): Configurar fluxo de chamados.** Como admin ou gerente, quero ajustar status e regras.
-- Quando crio/edito um status (nome, cor, ordem, categoria), então ele passa a ser usado nas telas.
-- Dado status em uso, quando tento excluí-lo, então é bloqueado; posso apenas desativá-lo para novos usos.
-- Quando crio/edito uma regra (status de origem, dias sem interação, ação: mudar status e/ou enviar cobrança/alerta), então o job passa a aplicá-la.
+- Na tela "Definições de tickets", o status inicial "Aberto" é fixo; configuro as 3 etapas (1ª transição, sem retorno do requisitante, encerramento automático): dias e status de destino, e se o requisitante é avisado ao encerrar.
+- Então vejo o resumo do fluxo (ex.: "Aberto → Em atendimento (1d) → Aguardando retorno (2d) → Encerrado sem resposta (7d)").
+- Dado dias ≤ 0 ou não inteiros, então vejo erro no campo e nada é salvo.
+- Quando crio/edito um status (nome, cor, categoria), então ele passa a ser usado nas telas; status em uso não pode ser excluído, só desativado.
 - Quando altero o prazo de reabertura ou de fechamento automático, então vale para os próximos cálculos.
 - Dado analista ou requisitante, então não acessa estas configurações (403).
 
@@ -205,9 +210,9 @@ Legenda de prioridade: **E** = essencial (lista acima) · **O** = objetivo da sp
 - Dado gerente, analista ou requisitante, então não acessa (403).
 
 **H20 (O): Configurações do sistema.** Como admin, quero ajustar o sistema sem mexer no código.
-- Admin e gerente: e-mail (remetente, SMTP, IMAP: senhas guardadas criptografadas e nunca exibidas de volta), prazos de notificação de vencimento, fluxo de chamados (H18).
+- Admin e gerente, na tela "Definições de alerta": SMTP (host, porta, criptografia STARTTLS/SSL/nenhuma, usuário/remetente, nome de exibição, senha) e IMAP; senhas guardadas criptografadas e nunca exibidas de volta; prazos e destinatários dos alertas de vencimento (H25); fluxo de chamados (H18).
 - Só admin: política de senha (tamanho mínimo ≥ 12), tempo de sessão, limite de tentativas de login.
-- Quando testo o envio de e-mail, então recebo um e-mail de teste ou vejo o erro do servidor SMTP.
+- Quando clico em "Testar conexão", então vejo sucesso ou o erro do servidor SMTP (sem expor a senha).
 
 **H21 (O): Tokens de API e OpenAPI.** Como admin, quero liberar acesso à API para integrações.
 - Quando crio um token com nome, escopos, clientes permitidos e expiração opcional, então ele é exibido uma única vez.
@@ -223,22 +228,24 @@ Legenda de prioridade: **E** = essencial (lista acima) · **O** = objetivo da sp
 - Dado item em uso, quando gerente/admin tenta excluir, então é bloqueado com a lista do que o usa.
 
 **H23 (O): Ativos.** Como analista, quero controlar os ativos dos clientes.
-- Quando cadastro um ativo com nome, cliente, modelo, data de entrada, data de expiração (opcional, ≥ entrada), responsável (requisitante do cliente, opcional) e notas, então ele aparece no inventário do cliente.
+- Quando cadastro um ativo com hostname/nome, cliente, modelo (categoria = tipo do modelo), serial (opcional), data de entrada, garantia/expiração (opcional, ≥ entrada), responsável (requisitante do cliente, opcional), status (Em operação, Manutenção) e notas técnicas, então ele recebe o patrimônio `AST-<n>` e aparece no inventário.
 - Quando arquivo um ativo, então ele sai das listas padrão e dos alertas, e pode ser consultado no filtro "Arquivados" e desarquivado.
-- Lista com filtros por cliente, modelo, fabricante, tipo, situação (vigente, vence em 30 dias, vencido, arquivado).
+- Lista com filtros por status, cliente, modelo, fabricante, tipo e situação (vigente, vence em 30 dias, vencido, arquivado); o detalhe mostra as licenças vinculadas.
+- Quando seleciono vários ativos e uso "Vincular licenças", então associo as licenças escolhidas a todos (regras de H24).
 - Dado analista não associado ao cliente, então não vê o ativo (404).
 
 **H24 (O): Licenças.** Como analista, quero controlar licenças e associá-las a ativos.
-- Quando cadastro licença com nome, número de série, quantidade (≥ 1), modelo, cliente, data de entrada, expiração e notas, então vejo a quantidade disponível.
-- Quando associo a licença a um ativo do mesmo cliente, então a quantidade disponível diminui 1; ao desassociar, aumenta 1.
-- Dado quantidade disponível 0, quando tento associar, então é bloqueado com "Sem licenças disponíveis".
+- Quando cadastro licença com software/nome, chave ou serial, quantidade (≥ 1), modelo, cliente, data de entrada, expiração e notas, então vejo "disponíveis / total" e a situação (Disponível, A vencer, Esgotada, Vencida).
+- O topo mostra assentos contratados, disponíveis e licenças vencendo em 30 dias.
+- Quando associo a licença a um ou mais ativos do mesmo cliente, então a quantidade disponível diminui 1 por ativo; ao desassociar, aumenta 1.
+- Dado quantidade disponível menor que o número de ativos escolhidos, quando tento associar, então nada é associado e vejo "Sem licenças disponíveis".
 - Dado tentativa de reduzir a quantidade abaixo do número de associações, então é bloqueada.
 - Dado ativo de outro cliente, então não pode ser associado.
 
 **H25 (O): Notificação de vencimentos.** Como analista, quero ser avisado antes de ativos e licenças vencerem.
-- Dado ativo/licença não arquivado que vence em 30, 7 ou 1 dia (configurável), quando o job diário roda, então os analistas associados ao cliente e os gerentes recebem um e-mail único com a lista do dia.
+- Dada licença ou garantia de ativo não arquivada que atinge o "primeiro aviso" ou o "reforço final" (padrão 30 e 7 dias, configuráveis separadamente para licenças e garantias), quando o job diário roda, então os destinatários configurados (padrão: gerentes e analistas associados ao cliente) recebem um e-mail único com a lista do dia.
 - O mesmo item não gera dois avisos para o mesmo marco.
-- O painel inicial do analista mostra os itens que vencem nos próximos 30 dias.
+- O dashboard mostra as licenças que vencem nos próximos 30 dias.
 
 ### Conhecimento e mudanças
 
@@ -249,11 +256,12 @@ Legenda de prioridade: **E** = essencial (lista acima) · **O** = objetivo da sp
 - Só gerente/admin excluem artigos.
 
 **H27 (O): GMUD.** Como analista, quero planejar mudanças programadas.
-- Quando crio uma GMUD com título, cliente, descrição, janela (início < fim), impacto, plano de execução, plano de retorno e responsável, então ela fica como "Rascunho".
-- Quando a agendo, então posso (opcional) avisar por e-mail os requisitantes ativos do cliente com a janela e o impacto.
-- Quando mudo o status (Agendada → Em execução → Concluída/Cancelada), então a mudança fica no histórico.
+- Quando registro uma GMUD com título, cliente, analista responsável, data/hora de execução (início < fim), nível de risco (Baixo, Médio, Alto, Crítico) e descrição técnica com plano de retorno, então ela recebe o código `GMUD-<n>` e fica "Planejada".
+- Quando escolho "Solicitar aprovação de requisitante" e um requisitante do cliente, então ela fica "Aguardando aprovação" e ele recebe e-mail; quando ele aprova (portal ou link) ou o analista usa "Registrar aprovação", então fica "Aprovada"; se recusar, volta para "Planejada" com o motivo no histórico.
+- Quando uso "Marcar como executada", então fica "Executada"; também posso cancelar. Toda mudança fica no histórico.
+- Dada GMUD que exige aprovação ainda não aprovada, então não pode ser marcada como executada.
 - Posso relacionar chamados do mesmo cliente à GMUD.
-- Lista e calendário simples das próximas janelas; analista pode excluir GMUD (com confirmação).
+- Lista com totais (programadas, aguardando aprovação, prontas para execução, risco alto/crítico) e filtros por risco e status; o dashboard mostra as próximas GMUDs; analista pode excluir GMUD (com confirmação).
 
 ### Desejáveis (depois de todas as essenciais)
 
@@ -261,6 +269,6 @@ Legenda de prioridade: **E** = essencial (lista acima) · **O** = objetivo da sp
 
 **H29 (D): Painel de plantão.** Gerente/admin define janelas de plantão (19h–7h e fins de semana) e os analistas de cada janela; painel mostra quem está de plantão agora.
 
-**H30 (D): Relatórios de chamados.** Ex.: chamados por cliente, top 10 solicitações, por período; exportação CSV.
+**H30 (D): Relatórios de chamados.** Conforme a tela "Relatórios": visão por cliente, por período ou por analista; chamados no período, concluídos, tempo médio; "Gerar planilha" (XLSX). Top 10 solicitações.
 
 **H31 (D): Importação CSV/XLSX.** Clientes e requisitantes por arquivo, pela tela e por `run import` (ADR-022), com relatório de linhas com erro e convite aos requisitantes importados.

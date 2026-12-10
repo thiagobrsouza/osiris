@@ -1,0 +1,1029 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Licenças — Osíris</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#0F766E',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'light-primary': '#005C55',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F766E',
+        'light-on-primary-container': '#A3FAEF',
+        'light-secondary': '#466460',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C5E6E1',
+        'light-on-secondary-container': '#173532',
+        'light-tertiary': '#7F4025',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#9C573A',
+        'light-on-tertiary-container': '#FFE5DB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FB',
+        'light-on-background': '#191C1E',
+        'light-surface': '#F8F9FB',
+        'light-surface-dim': '#D8DADC',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F6',
+        'light-surface-container': '#ECEEF0',
+        'light-surface-container-high': '#E6E8EA',
+        'light-surface-container-highest': '#E0E3E5',
+        'light-on-surface': '#191C1E',
+        'light-surface-variant': '#D9E5E2',
+        'light-on-surface-variant': '#3E4947',
+        'light-outline': '#6E7977',
+        'light-outline-variant': '#BDC9C6',
+        'light-inverse-surface': '#2D3133',
+        'light-inverse-on-surface': '#EFF1F3',
+        'light-inverse-primary': '#80D5CB',
+        'dark-primary': '#80D5CB',
+        'dark-on-primary': '#003733',
+        'dark-primary-container': '#0F766E',
+        'dark-on-primary-container': '#A3FAEF',
+        'dark-secondary': '#ACCDC8',
+        'dark-on-secondary': '#173532',
+        'dark-secondary-container': '#304E4B',
+        'dark-on-secondary-container': '#C8E9E4',
+        'dark-tertiary': '#FFB598',
+        'dark-on-tertiary': '#552007',
+        'dark-tertiary-container': '#9C573A',
+        'dark-on-tertiary-container': '#FFE5DB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E5',
+        'dark-surface': '#101415',
+        'dark-surface-dim': '#101415',
+        'dark-surface-bright': '#363A3B',
+        'dark-surface-container-lowest': '#0B0F10',
+        'dark-surface-container-low': '#191C1E',
+        'dark-surface-container': '#1D2022',
+        'dark-surface-container-high': '#272A2C',
+        'dark-surface-container-highest': '#323537',
+        'dark-on-surface': '#E0E3E5',
+        'dark-surface-variant': '#3E4947',
+        'dark-on-surface-variant': '#BDC9C6',
+        'dark-outline': '#889391',
+        'dark-outline-variant': '#3E4947',
+        'dark-inverse-surface': '#E0E3E5',
+        'dark-inverse-on-surface': '#2D3133',
+        'dark-inverse-primary': '#006A63',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (min-width: 768px) {
+      #app-sidebar[data-collapsed="true"] {
+        width: 72px;
+      }
+      #app-sidebar[data-collapsed="true"] .sidebar-label,
+      #app-sidebar[data-collapsed="true"] .sidebar-badge,
+      #app-sidebar[data-collapsed="true"] .sidebar-user-meta {
+        display: none;
+      }
+      #app-sidebar[data-collapsed="true"] .sidebar-brand-row {
+        justify-content: center;
+      }
+      #app-sidebar[data-collapsed="true"] .sidebar-nav-link {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col md:flex-row relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile drawer backdrop -->
+    <div id="mobile-backdrop" class="fixed inset-0 z-30 bg-light-on-surface/40 dark:bg-dark-surface-container-lowest/70 hidden md:hidden" onclick="toggleMobileSidebar(false)" aria-hidden="true"></div>
+
+    <!-- Collapsible Responsive Sidebar -->
+    <aside id="app-sidebar" data-collapsed="false" class="fixed inset-y-0 left-0 z-40 w-60 min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between -translate-x-full md:translate-x-0 md:static shrink-0 transition-transform duration-surface-enter ease-surface-enter" aria-label="Navegação principal" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg p-gutter-md">
+        <!-- Brand Mark & Collapse Toggle -->
+        <div class="sidebar-brand-row flex items-center justify-between gap-gutter-sm px-gutter-xs py-gutter-xs">
+          <a href="../dashboard-inicial/DashboardInicial.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shrink-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2"></circle>
+                <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+                <path d="M12 2V5M12 19V22M2 12H5M19 12H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span data-design-text-token="headline-md" class="sidebar-label font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-tight">Osíris</span>
+          </a>
+
+          <button id="collapse-btn" type="button" onclick="toggleSidebarCollapse()" aria-label="Minimizar menu lateral" title="Minimizar menu lateral" class="hidden md:inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span id="collapse-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dock_to_right</span>
+          </button>
+
+          <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Fechar menu" class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="flex flex-col gap-gutter-xs" aria-label="Módulos do sistema">
+          <a href="../dashboard-inicial/DashboardInicial.html" title="Dashboard" class="sidebar-nav-link flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="sidebar-label">Dashboard</span>
+            </span>
+          </a>
+
+          <a href="#chamados" title="Chamados" class="sidebar-nav-link flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">confirmation_number</span>
+              <span data-design-text-token="label-lg" class="sidebar-label">Chamados</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="sidebar-badge inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">18</span>
+            </span>
+          </a>
+
+          <a href="../ativos-licencas/AtivosLicencas.html" title="Ativos" class="sidebar-nav-link flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">devices</span>
+              <span data-design-text-token="label-lg" class="sidebar-label">Ativos</span>
+            </span>
+          </a>
+
+          <a href="#licencas" aria-current="page" title="Licenças" class="sidebar-nav-link flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">key</span>
+              <span data-design-text-token="label-lg" class="sidebar-label">Licenças</span>
+            </span>
+          </a>
+
+          <a href="#gmuds" title="GMUDs" class="sidebar-nav-link flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">published_with_changes</span>
+              <span data-design-text-token="label-lg" class="sidebar-label">GMUDs</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="sidebar-badge inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">4</span>
+            </span>
+          </a>
+
+          <a href="../clientes/Clientes.html" title="Clientes" class="sidebar-nav-link flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">business</span>
+              <span data-design-text-token="label-lg" class="sidebar-label">Clientes</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="flex flex-col gap-gutter-sm p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <a href="../configuracoes-usuarios/ConfiguracoesUsuarios.html" title="Configurações" class="sidebar-nav-link flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg" class="sidebar-label">Configurações</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm px-gutter-xs py-gutter-xs">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">MC</span>
+          </span>
+          <div class="sidebar-user-meta flex flex-col min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface leading-tight">Marina Costa</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Equipe de TI</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 bg-light-surface/95 dark:bg-dark-surface/95 border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="max-w-6xl mx-auto w-full px-gutter-md md:px-gutter-lg lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Abrir menu lateral" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+            </button>
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span data-design-text-token="body-sm" class="hidden sm:inline font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Osíris</span>
+              <span class="hidden sm:inline text-light-outline-variant dark:text-dark-outline-variant" aria-hidden="true">/</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">Licenças</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <!-- Theme Toggle -->
+            <button id="theme-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="toggleTheme()" aria-label="Alternar tema claro e escuro" title="Alternar tema claro e escuro" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary shrink-0">
+              <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+            </button>
+
+            <!-- Primary CTA -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="openLicenseModal(null)" class="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 shrink-0 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">Nova licença</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Centered Main Content -->
+      <main class="flex-1 w-full">
+        <div class="max-w-6xl mx-auto w-full px-gutter-md md:px-gutter-lg lg:px-gutter-xl py-gutter-lg lg:py-gutter-xl flex flex-col gap-gutter-lg">
+
+          <!-- Page Heading -->
+          <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+                Controle de licenças
+              </h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                Cadastre contratos, acompanhe datas de entrada e expiração e associe licenças disponíveis aos ativos com baixa automática de saldo.
+              </p>
+            </div>
+            <span id="licenses-total-badge" data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm tabular-nums self-start sm:self-auto shrink-0">
+              5 licenças
+            </span>
+          </section>
+
+          <!-- Summary KPI Cards -->
+          <section class="grid grid-cols-1 md:grid-cols-3 items-stretch gap-gutter-lg">
+            <article class="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Assentos contratados</span>
+              <p id="kpi-total" data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">125</p>
+            </article>
+            <article class="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Disponíveis para uso</span>
+              <p id="kpi-available" data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-light-primary dark:text-dark-primary tabular-nums">39</p>
+            </article>
+            <article class="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Vencendo em 30 dias</span>
+              <p id="kpi-expiring" data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-warning tabular-nums">2</p>
+            </article>
+          </section>
+
+          <!-- Search & Filter Toolbar -->
+          <section class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-gutter-md">
+            <div class="relative flex-1 max-w-md">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="license-search" type="search" placeholder="Buscar por software, chave ou contrato..." oninput="renderLicensesTable()" class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary focus:border-transparent">
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <label for="license-status-filter" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Status:</label>
+              <select id="license-status-filter" onchange="renderLicensesTable()" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+                <option value="all">Todas</option>
+                <option value="Disponível">Disponível</option>
+                <option value="A vencer">A vencer</option>
+                <option value="Esgotada">Esgotada</option>
+              </select>
+            </div>
+          </section>
+
+          <!-- Full-Width Licenses Table -->
+          <section class="flex flex-col gap-gutter-md">
+            <!-- Contextual Bulk Action Bar -->
+            <div id="licenses-bulk-bar" class="hidden flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-secondary-container dark:bg-dark-secondary-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-light-on-secondary-container dark:text-dark-on-secondary-container" aria-hidden="true">check_box</span>
+                <span id="licenses-selected-count" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-secondary-container dark:text-dark-on-secondary-container tabular-nums">0 licenças selecionadas</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" onclick="clearLicenseSelection()" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+                  Limpar seleção
+                </button>
+                <button type="button" onclick="openBulkAssociateModal()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm hover:opacity-90 transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">link</span>
+                  <span>Associar a ativos</span>
+                </button>
+              </div>
+            </div>
+
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+                    <th scope="col" class="w-10 px-gutter-md py-gutter-sm">
+                      <input id="select-all-licenses" type="checkbox" onchange="toggleSelectAllLicenses(this.checked)" aria-label="Selecionar todas as licenças disponíveis" class="w-4 h-4 rounded border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container focus:ring-light-primary dark:focus:ring-dark-primary">
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
+                      <button type="button" onclick="sortTable(this)" class="inline-flex items-center gap-gutter-xs uppercase hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+                        <span data-design-text-token="label-sm">Software / Chave</span>
+                        <span class="sort-icon material-symbols-outlined text-[14px] opacity-60" aria-hidden="true">unfold_more</span>
+                      </button>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
+                      <button type="button" onclick="sortTable(this)" class="inline-flex items-center gap-gutter-xs uppercase hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+                        <span data-design-text-token="label-sm">Entrada</span>
+                        <span class="sort-icon material-symbols-outlined text-[14px] opacity-60" aria-hidden="true">unfold_more</span>
+                      </button>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
+                      <button type="button" onclick="sortTable(this)" class="inline-flex items-center gap-gutter-xs uppercase hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+                        <span data-design-text-token="label-sm">Expiração</span>
+                        <span class="sort-icon material-symbols-outlined text-[14px] opacity-60" aria-hidden="true">unfold_more</span>
+                      </button>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
+                      <button type="button" onclick="sortTable(this)" class="inline-flex items-center gap-gutter-xs uppercase hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+                        <span data-design-text-token="label-sm">Quantidade</span>
+                        <span class="sort-icon material-symbols-outlined text-[14px] opacity-60" aria-hidden="true">unfold_more</span>
+                      </button>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
+                      <button type="button" onclick="sortTable(this)" class="inline-flex items-center gap-gutter-xs uppercase hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+                        <span data-design-text-token="label-sm">Status</span>
+                        <span class="sort-icon material-symbols-outlined text-[14px] opacity-60" aria-hidden="true">unfold_more</span>
+                      </button>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant text-right whitespace-nowrap">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="licenses-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                  <tr>
+                    <td class="w-10 px-gutter-md py-gutter-sm">
+                      <input type="checkbox" aria-label="Selecionar licença Microsoft 365 E3" class="w-4 h-4 rounded border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container focus:ring-light-primary dark:focus:ring-dark-primary">
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Microsoft 365 E3</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">M365-4410-V2Z9</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">27/12/2025</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums whitespace-nowrap">27/12/2026</td>
+                    <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums whitespace-nowrap">14 / 50 disp.</td>
+                    <td class="px-gutter-md py-gutter-sm whitespace-nowrap">
+                      <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning text-on-warning font-label text-label-sm">A vencer</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm text-right whitespace-nowrap">
+                      <div class="inline-flex items-center justify-end gap-gutter-xs">
+                        <button type="button" onclick="openAssociateModal(0)" aria-label="Associar licença a ativo" title="Associar a ativo" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">link</span>
+                        </button>
+                        <button type="button" onclick="openLicenseModal(0)" aria-label="Editar licença" title="Editar" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                        </button>
+                        <button type="button" onclick="deleteLicense(0)" aria-label="Excluir licença" title="Excluir" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-error-container dark:hover:bg-dark-error-container hover:text-light-on-error-container dark:hover:text-dark-on-error-container transition-colors duration-state-change">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Cadastrar / Editar Licença -->
+  <div id="license-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-gutter-md bg-light-on-surface/50 dark:bg-dark-surface-container-lowest/75" role="dialog" aria-modal="true" aria-labelledby="license-form-title">
+    <div class="w-full max-w-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <h3 id="license-form-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Cadastrar licença</h3>
+        <button type="button" onclick="closeModal(&#39;license-form-modal&#39;)" aria-label="Fechar" class="w-8 h-8 inline-flex items-center justify-center rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form onsubmit="handleSaveLicense(event)" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="input-lic-software" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Software / Licença</label>
+          <input id="input-lic-software" type="text" required placeholder="Ex.: Microsoft 365 E3" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="input-lic-chave" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Chave ou contrato</label>
+            <input id="input-lic-chave" type="text" required placeholder="M365-0000-XXXX" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="input-lic-qtd" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Quantidade total</label>
+            <input id="input-lic-qtd" type="number" min="1" required placeholder="20" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md tabular-nums">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="input-lic-entrada" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Data de entrada</label>
+            <input id="input-lic-entrada" type="date" required class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md tabular-nums">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="input-lic-expiracao" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Data de expiração</label>
+            <input id="input-lic-expiracao" type="date" required class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md tabular-nums">
+          </div>
+        </div>
+        <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm">
+          <button type="button" onclick="closeModal(&#39;license-form-modal&#39;)" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg">Cancelar</button>
+          <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Salvar licença</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Associar Licença(s) a Ativo(s) (Reduz saldo) -->
+  <div id="associate-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-gutter-md bg-light-on-surface/50 dark:bg-dark-surface-container-lowest/75" role="dialog" aria-modal="true" aria-labelledby="associate-modal-title">
+    <div class="w-full max-w-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+      <header class="flex items-start justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 id="associate-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Associar a ativos</h3>
+          <p id="associate-license-info" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Cada ativo selecionado deduzirá 1 unidade do saldo disponível.
+          </p>
+        </div>
+        <button type="button" onclick="closeModal(&#39;associate-modal&#39;)" aria-label="Fechar" class="w-8 h-8 inline-flex items-center justify-center rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form onsubmit="handleAssociateAsset(event)" class="flex flex-col gap-gutter-md">
+        <div class="relative">
+          <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input id="associate-asset-search" type="search" placeholder="Filtrar ativos por patrimônio, hostname ou cliente..." oninput="renderAssociateAssetsList()" class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+        </div>
+
+        <div id="associate-assets-list" class="flex flex-col gap-gutter-xs"></div>
+
+        <p id="associate-balance-warning" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-light-error dark:text-dark-error"></p>
+
+        <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <span id="associate-assets-summary" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">0 ativos selecionados</span>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" onclick="closeModal(&#39;associate-modal&#39;)" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg">Cancelar</button>
+            <button id="associate-modal-submit" type="submit" disabled class="px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-40 disabled:cursor-not-allowed">Associar</button>
+          </div>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    var licensesData = [
+      { software: 'Microsoft 365 E3', chave: 'M365-4410-V2Z9', entrada: '2025-12-27', expiracao: '2026-12-27', total: 50, disponiveis: 14, status: 'A vencer', statusBadge: 'bg-warning text-on-warning' },
+      { software: 'Windows 11 Pro OEM', chave: 'W11P-9021-B7C3', entrada: '2025-03-10', expiracao: '2028-03-10', total: 40, disponiveis: 12, status: 'Disponível', statusBadge: 'bg-success text-on-success' },
+      { software: 'Adobe Creative Cloud', chave: 'ACC-6620-R3W8', entrada: '2026-01-02', expiracao: '2027-01-02', total: 15, disponiveis: 3, status: 'A vencer', statusBadge: 'bg-warning text-on-warning' },
+      { software: 'CrowdStrike Falcon Pro', chave: 'CSF-1184-P5L0', entrada: '2025-06-10', expiracao: '2027-06-10', total: 12, disponiveis: 10, status: 'Disponível', statusBadge: 'bg-success text-on-success' },
+      { software: 'SQL Server Standard (Cores)', chave: 'SQL22-3019-M4X7', entrada: '2024-08-15', expiracao: '2027-08-15', total: 8, disponiveis: 0, status: 'Esgotada', statusBadge: 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container' }
+    ];
+
+    var systemAssetsCatalog = [
+      { codigo: 'AST-0419', nome: 'SRV-ERP-01', modelo: 'Servidor · Dell PowerEdge R750', cliente: 'Construtora Horizonte S.A.' },
+      { codigo: 'AST-0812', nome: 'NBK-FIN-042', modelo: 'Notebook · Dell Latitude 5440', cliente: 'Clínica Vida Plena Ltda.' },
+      { codigo: 'AST-0904', nome: 'WKS-DSN-018', modelo: 'Workstation · Mac Studio M2 Max', cliente: 'Grupo Educacional Saber' },
+      { codigo: 'AST-1021', nome: 'FW-MTZ-01', modelo: 'Firewall · FortiGate 100F', cliente: 'Logística Atlântico Sul' },
+      { codigo: 'AST-1088', nome: 'SW-CD04-02', modelo: 'Switch Core · Cisco Catalyst 9200', cliente: 'Logística Atlântico Sul' },
+      { codigo: 'AST-1102', nome: 'NBK-DIR-003', modelo: 'Notebook · Lenovo ThinkPad X1 Carbon', cliente: 'Construtora Horizonte S.A.' }
+    ];
+
+    var editingLicenseIndex = null;
+    var selectedLicenseIndices = [];
+    var targetLicenseIndices = [];
+    var selectedTargetAssetIndices = [];
+
+    function formatDateBR(iso) {
+      if (!iso || iso.indexOf('-') === -1) return iso || '—';
+      var parts = iso.split('-');
+      return parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+
+    function updateLicensesBulkBar() {
+      var bar = document.getElementById('licenses-bulk-bar');
+      var countEl = document.getElementById('licenses-selected-count');
+      if (!bar || !countEl) return;
+      var count = selectedLicenseIndices.length;
+      if (count > 0) {
+        bar.classList.remove('hidden');
+        bar.classList.add('flex');
+        countEl.textContent = count + (count === 1 ? ' licença selecionada' : ' licenças selecionadas');
+      } else {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+      }
+    }
+
+    function toggleLicenseSelection(idx, checked) {
+      var pos = selectedLicenseIndices.indexOf(idx);
+      if (checked && pos === -1) {
+        selectedLicenseIndices.push(idx);
+      } else if (!checked && pos !== -1) {
+        selectedLicenseIndices.splice(pos, 1);
+      }
+      updateLicensesBulkBar();
+      syncSelectAllLicensesCheckbox();
+    }
+
+    function toggleSelectAllLicenses(checked) {
+      var query = (document.getElementById('license-search').value || '').toLowerCase().trim();
+      var statusFilter = document.getElementById('license-status-filter').value || 'all';
+      var visibleAvailable = [];
+      licensesData.forEach(function (l, idx) {
+        var matchesQuery = !query ||
+          l.software.toLowerCase().indexOf(query) !== -1 ||
+          l.chave.toLowerCase().indexOf(query) !== -1;
+        var matchesStatus = statusFilter === 'all' || l.status === statusFilter;
+        if (matchesQuery && matchesStatus && l.disponiveis > 0) {
+          visibleAvailable.push(idx);
+        }
+      });
+
+      if (checked) {
+        visibleAvailable.forEach(function (idx) {
+          if (selectedLicenseIndices.indexOf(idx) === -1) selectedLicenseIndices.push(idx);
+        });
+      } else {
+        selectedLicenseIndices = selectedLicenseIndices.filter(function (idx) {
+          return visibleAvailable.indexOf(idx) === -1;
+        });
+      }
+      renderLicensesTable();
+    }
+
+    function syncSelectAllLicensesCheckbox() {
+      var selectAll = document.getElementById('select-all-licenses');
+      if (!selectAll) return;
+      var checkboxes = document.querySelectorAll('#licenses-tbody input[type="checkbox"]:not(:disabled)');
+      if (!checkboxes.length) {
+        selectAll.checked = false;
+        return;
+      }
+      var allChecked = true;
+      for (var i = 0; i < checkboxes.length; i++) {
+        if (!checkboxes[i].checked) {
+          allChecked = false;
+          break;
+        }
+      }
+      selectAll.checked = allChecked;
+    }
+
+    function clearLicenseSelection() {
+      selectedLicenseIndices = [];
+      renderLicensesTable();
+    }
+
+    function renderLicensesTable() {
+      var tbody = document.getElementById('licenses-tbody');
+      var badge = document.getElementById('licenses-total-badge');
+      var query = (document.getElementById('license-search').value || '').toLowerCase().trim();
+      var statusFilter = document.getElementById('license-status-filter').value || 'all';
+      if (!tbody) return;
+
+      var totalSeats = 0;
+      var availSeats = 0;
+      var expiringCount = 0;
+      licensesData.forEach(function (l) {
+        totalSeats += l.total;
+        availSeats += l.disponiveis;
+        if (l.status === 'A vencer') expiringCount++;
+      });
+
+      document.getElementById('kpi-total').textContent = totalSeats;
+      document.getElementById('kpi-available').textContent = availSeats;
+      document.getElementById('kpi-expiring').textContent = expiringCount;
+
+      var filtered = licensesData.map(function (l, idx) {
+        return { lic: l, idx: idx };
+      }).filter(function (item) {
+        var matchesQuery = !query ||
+          item.lic.software.toLowerCase().indexOf(query) !== -1 ||
+          item.lic.chave.toLowerCase().indexOf(query) !== -1;
+        var matchesStatus = statusFilter === 'all' || item.lic.status === statusFilter;
+        return matchesQuery && matchesStatus;
+      });
+
+      if (badge) {
+        badge.textContent = filtered.length + (filtered.length === 1 ? ' licença' : ' licenças');
+      }
+
+      tbody.innerHTML = filtered.map(function (item) {
+        var l = item.lic;
+        var disabledAssoc = l.disponiveis <= 0;
+        var isChecked = !disabledAssoc && selectedLicenseIndices.indexOf(item.idx) !== -1;
+        return '<tr class="transition-colors duration-state-change hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">' +
+          '<td class="w-10 px-gutter-md py-gutter-sm"><input type="checkbox" ' + (isChecked ? 'checked ' : '') + (disabledAssoc ? 'disabled ' : '') + 'onchange="toggleLicenseSelection(' + item.idx + ', this.checked)" aria-label="Selecionar licença ' + escapeHtml(l.software) + '" class="w-4 h-4 rounded border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container focus:ring-light-primary dark:focus:ring-dark-primary disabled:opacity-40 disabled:cursor-not-allowed" /></td>' +
+          '<td class="px-gutter-md py-gutter-sm whitespace-nowrap"><div class="flex flex-col"><span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">' + escapeHtml(l.software) + '</span><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">' + escapeHtml(l.chave) + '</span></div></td>' +
+          '<td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">' + formatDateBR(l.entrada) + '</td>' +
+          '<td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums whitespace-nowrap">' + formatDateBR(l.expiracao) + '</td>' +
+          '<td class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums whitespace-nowrap">' + l.disponiveis + ' / ' + l.total + ' disp.</td>' +
+          '<td class="px-gutter-md py-gutter-sm whitespace-nowrap"><span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full ' + l.statusBadge + ' font-label text-label-sm">' + escapeHtml(l.status) + '</span></td>' +
+          '<td class="px-gutter-md py-gutter-sm text-right whitespace-nowrap">' +
+            '<div class="inline-flex items-center justify-end gap-gutter-xs">' +
+              '<button type="button" ' + (disabledAssoc ? 'disabled ' : '') + 'onclick="openAssociateModal(' + item.idx + ')" aria-label="Associar licença ' + escapeHtml(l.software) + '" title="' + (disabledAssoc ? 'Sem saldo disponível' : 'Associar a ativo') + '" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:text-light-primary dark:hover:text-dark-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">link</span></button>' +
+              '<button type="button" onclick="openLicenseModal(' + item.idx + ')" aria-label="Editar licença ' + escapeHtml(l.software) + '" title="Editar" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span></button>' +
+              '<button type="button" onclick="deleteLicense(' + item.idx + ')" aria-label="Excluir licença ' + escapeHtml(l.software) + '" title="Excluir" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-error-container dark:hover:bg-dark-error-container hover:text-light-on-error-container dark:hover:text-dark-on-error-container transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+
+      updateLicensesBulkBar();
+      syncSelectAllLicensesCheckbox();
+    }
+
+    function openLicenseModal(idx) {
+      editingLicenseIndex = idx;
+      if (idx !== null && licensesData[idx]) {
+        var l = licensesData[idx];
+        document.getElementById('license-form-title').textContent = 'Editar licença';
+        document.getElementById('input-lic-software').value = l.software;
+        document.getElementById('input-lic-chave').value = l.chave;
+        document.getElementById('input-lic-qtd').value = l.total;
+        document.getElementById('input-lic-entrada').value = l.entrada;
+        document.getElementById('input-lic-expiracao').value = l.expiracao;
+      } else {
+        document.getElementById('license-form-title').textContent = 'Cadastrar licença';
+        document.getElementById('input-lic-software').value = '';
+        document.getElementById('input-lic-chave').value = '';
+        document.getElementById('input-lic-qtd').value = '';
+        document.getElementById('input-lic-entrada').value = '2026-12-09';
+        document.getElementById('input-lic-expiracao').value = '2027-12-09';
+      }
+      openModal('license-form-modal');
+    }
+
+    function handleSaveLicense(e) {
+      e.preventDefault();
+      var software = document.getElementById('input-lic-software').value.trim();
+      var chave = document.getElementById('input-lic-chave').value.trim();
+      var qtd = parseInt(document.getElementById('input-lic-qtd').value, 10) || 1;
+      var entrada = document.getElementById('input-lic-entrada').value;
+      var expiracao = document.getElementById('input-lic-expiracao').value;
+      if (!software || !chave || !entrada || !expiracao) return;
+
+      if (editingLicenseIndex !== null) {
+        var existing = licensesData[editingLicenseIndex];
+        var used = existing.total - existing.disponiveis;
+        existing.software = software;
+        existing.chave = chave;
+        existing.total = qtd;
+        existing.disponiveis = Math.max(0, qtd - used);
+        existing.entrada = entrada;
+        existing.expiracao = expiracao;
+        existing.status = existing.disponiveis === 0 ? 'Esgotada' : 'Disponível';
+        existing.statusBadge = existing.disponiveis === 0
+          ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'
+          : 'bg-success text-on-success';
+      } else {
+        licensesData.unshift({
+          software: software,
+          chave: chave,
+          entrada: entrada,
+          expiracao: expiracao,
+          total: qtd,
+          disponiveis: qtd,
+          status: 'Disponível',
+          statusBadge: 'bg-success text-on-success'
+        });
+      }
+      closeModal('license-form-modal');
+      renderLicensesTable();
+    }
+
+    function getMinAvailableForTargets() {
+      if (!targetLicenseIndices.length) return 0;
+      var minVal = Infinity;
+      targetLicenseIndices.forEach(function (idx) {
+        var l = licensesData[idx];
+        if (l && l.disponiveis < minVal) minVal = l.disponiveis;
+      });
+      return minVal === Infinity ? 0 : minVal;
+    }
+
+    function openAssociateModal(idx) {
+      var l = licensesData[idx];
+      if (!l || l.disponiveis <= 0) return;
+      targetLicenseIndices = [idx];
+      prepareAssociateModal();
+    }
+
+    function openBulkAssociateModal() {
+      if (!selectedLicenseIndices.length) return;
+      targetLicenseIndices = selectedLicenseIndices.filter(function (idx) {
+        return licensesData[idx] && licensesData[idx].disponiveis > 0;
+      });
+      if (!targetLicenseIndices.length) return;
+      prepareAssociateModal();
+    }
+
+    function prepareAssociateModal() {
+      selectedTargetAssetIndices = [];
+      var searchEl = document.getElementById('associate-asset-search');
+      if (searchEl) searchEl.value = '';
+      var titleEl = document.getElementById('associate-modal-title');
+      var infoEl = document.getElementById('associate-license-info');
+      var minAvail = getMinAvailableForTargets();
+
+      if (targetLicenseIndices.length === 1) {
+        var lic = licensesData[targetLicenseIndices[0]];
+        if (titleEl) titleEl.textContent = 'Associar a ativos';
+        if (infoEl) {
+          infoEl.textContent = lic.software + ' (' + lic.disponiveis + ' disponíveis). Selecione um ou mais ativos para deduzir do saldo.';
+        }
+      } else {
+        if (titleEl) titleEl.textContent = 'Associar ' + targetLicenseIndices.length + ' licenças a ativos';
+        if (infoEl) {
+          infoEl.textContent = 'Cada ativo selecionado deduzirá 1 unidade de cada licença (máx. ' + minAvail + ' ativos pelo menor saldo).';
+        }
+      }
+      renderAssociateAssetsList();
+      openModal('associate-modal');
+    }
+
+    function toggleTargetAssetSelection(idx, checked) {
+      var pos = selectedTargetAssetIndices.indexOf(idx);
+      if (checked && pos === -1) {
+        selectedTargetAssetIndices.push(idx);
+      } else if (!checked && pos !== -1) {
+        selectedTargetAssetIndices.splice(pos, 1);
+      }
+      updateAssociateSummary();
+    }
+
+    function updateAssociateSummary() {
+      var summaryEl = document.getElementById('associate-assets-summary');
+      var submitBtn = document.getElementById('associate-modal-submit');
+      var warningEl = document.getElementById('associate-balance-warning');
+      var count = selectedTargetAssetIndices.length;
+      var minAvail = getMinAvailableForTargets();
+      var exceeds = count > minAvail;
+
+      if (summaryEl) {
+        summaryEl.textContent = count + (count === 1 ? ' ativo selecionado' : ' ativos selecionados');
+      }
+      if (warningEl) {
+        if (exceeds) {
+          warningEl.textContent = 'Saldo insuficiente: uma das licenças selecionadas possui apenas ' + minAvail + ' unidade(s) disponível(is).';
+          warningEl.classList.remove('hidden');
+        } else {
+          warningEl.classList.add('hidden');
+        }
+      }
+      if (submitBtn) {
+        submitBtn.disabled = count === 0 || exceeds;
+        submitBtn.textContent = count > 0 ? 'Associar (-' + count + ' saldo)' : 'Associar';
+      }
+    }
+
+    function renderAssociateAssetsList() {
+      var container = document.getElementById('associate-assets-list');
+      var searchInput = document.getElementById('associate-asset-search');
+      if (!container) return;
+      var query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+
+      var items = systemAssetsCatalog.map(function (asset, idx) {
+        return { asset: asset, idx: idx };
+      }).filter(function (entry) {
+        return !query ||
+          entry.asset.nome.toLowerCase().indexOf(query) !== -1 ||
+          entry.asset.codigo.toLowerCase().indexOf(query) !== -1 ||
+          entry.asset.cliente.toLowerCase().indexOf(query) !== -1;
+      });
+
+      if (!items.length) {
+        container.innerHTML = '<p class="px-gutter-md py-gutter-md text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant rounded">Nenhum ativo encontrado.</p>';
+        updateAssociateSummary();
+        return;
+      }
+
+      container.innerHTML = items.map(function (entry) {
+        var a = entry.asset;
+        var isChecked = selectedTargetAssetIndices.indexOf(entry.idx) !== -1;
+        return '<label class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container cursor-pointer hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">' +
+          '<div class="flex items-center gap-gutter-sm min-w-0">' +
+            '<input type="checkbox" ' + (isChecked ? 'checked ' : '') + 'onchange="toggleTargetAssetSelection(' + entry.idx + ', this.checked)" class="w-4 h-4 rounded border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container focus:ring-light-primary dark:focus:ring-dark-primary shrink-0" />' +
+            '<div class="flex flex-col min-w-0">' +
+              '<span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">' + escapeHtml(a.nome) + '</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + escapeHtml(a.cliente) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums whitespace-nowrap shrink-0">' + escapeHtml(a.codigo) + '</span>' +
+        '</label>';
+      }).join('');
+
+      updateAssociateSummary();
+    }
+
+    function handleAssociateAsset(e) {
+      e.preventDefault();
+      var count = selectedTargetAssetIndices.length;
+      if (!targetLicenseIndices.length || count === 0 || count > getMinAvailableForTargets()) return;
+
+      targetLicenseIndices.forEach(function (idx) {
+        var l = licensesData[idx];
+        if (!l) return;
+        l.disponiveis = Math.max(0, l.disponiveis - count);
+        if (l.disponiveis === 0) {
+          l.status = 'Esgotada';
+          l.statusBadge = 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container';
+        }
+      });
+
+      selectedLicenseIndices = [];
+      closeModal('associate-modal');
+      renderLicensesTable();
+    }
+
+    function deleteLicense(idx) {
+      licensesData.splice(idx, 1);
+      selectedLicenseIndices = [];
+      renderLicensesTable();
+    }
+
+    function openModal(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function toggleSidebarCollapse() {
+      var sidebar = document.getElementById('app-sidebar');
+      var icon = document.getElementById('collapse-icon');
+      var btn = document.getElementById('collapse-btn');
+      if (!sidebar) return;
+      var isCollapsed = sidebar.getAttribute('data-collapsed') === 'true';
+      var next = !isCollapsed;
+      sidebar.setAttribute('data-collapsed', String(next));
+      if (icon) icon.textContent = next ? 'dock_to_left' : 'dock_to_right';
+      if (btn) {
+        btn.setAttribute('aria-label', next ? 'Expandir menu lateral' : 'Minimizar menu lateral');
+        btn.setAttribute('title', next ? 'Expandir menu lateral' : 'Minimizar menu lateral');
+      }
+    }
+
+    function toggleMobileSidebar(open) {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('mobile-backdrop');
+      if (!sidebar || !backdrop) return;
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleTheme() {
+      var root = document.documentElement;
+      var icon = document.getElementById('theme-icon');
+      var isDark = root.classList.toggle('dark');
+      if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      try {
+        localStorage.setItem('osiris-theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    (function initTheme() {
+      try {
+        var saved = localStorage.getItem('osiris-theme');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+          var icon = document.getElementById('theme-icon');
+          if (icon) icon.textContent = 'light_mode';
+        }
+      } catch (e) {}
+    })();
+
+    function parseSortValue(text) {
+      var t = (text || '').replace(/\s+/g, ' ').trim();
+      var brDate = t.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+às\s+(\d{2}):(\d{2}))?/);
+      if (brDate) return Number(brDate[3] + brDate[2] + brDate[1] + (brDate[4] || '00') + (brDate[5] || '00'));
+      var num = t.match(/^(\d+)(?:\s*\/\s*\d+)?/);
+      if (num && /^\d+(?:\s*\/\s*\d+)?(?:\s+\w+\.?)?$/.test(t)) return Number(num[1]);
+      return t.toLowerCase();
+    }
+
+    function sortTable(btn) {
+      var th = btn.closest('th');
+      var tr = th ? th.parentElement : null;
+      var table = th ? th.closest('table') : null;
+      var tbody = table ? table.querySelector('tbody') : null;
+      if (!th || !tr || !tbody) return;
+      var colIndex = Array.prototype.indexOf.call(tr.children, th);
+      var nextDir = th.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
+      var allThs = tr.querySelectorAll('th');
+      for (var i = 0; i < allThs.length; i++) {
+        allThs[i].removeAttribute('data-sort-dir');
+        var ic = allThs[i].querySelector('.sort-icon');
+        if (ic) { ic.textContent = 'unfold_more'; ic.classList.add('opacity-60'); }
+      }
+      th.setAttribute('data-sort-dir', nextDir);
+      var activeIcon = th.querySelector('.sort-icon');
+      if (activeIcon) { activeIcon.textContent = nextDir === 'asc' ? 'arrow_upward' : 'arrow_downward'; activeIcon.classList.remove('opacity-60'); }
+      var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+      if (rows.length <= 1) return;
+      rows.sort(function (a, b) {
+        var cellA = a.children[colIndex], cellB = b.children[colIndex];
+        if (!cellA || !cellB) return 0;
+        var valA = parseSortValue(cellA.textContent), valB = parseSortValue(cellB.textContent);
+        var cmp = (typeof valA === 'number' && typeof valB === 'number') ? (valA - valB) : String(valA).localeCompare(String(valB), 'pt-BR', { numeric: true, sensitivity: 'base' });
+        return nextDir === 'asc' ? cmp : -cmp;
+      });
+      rows.forEach(function (row) { tbody.appendChild(row); });
+    }
+
+    renderLicensesTable();
+  </script>
+
+
+</body></html>

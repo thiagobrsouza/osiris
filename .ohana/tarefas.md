@@ -6,7 +6,7 @@
 
 - [x] Fase 0: leitura e diagnóstico (ADR-001 a ADR-025 em `decisoes.md`)
 - [x] Fase 1: especificação refinada (histórias H01–H31 e matriz de permissões em `02-funcionalidades.md`; mapa de telas em `03-design.md`)
-- [!] Aprovação da especificação: aguardando o responsável (perguntas abaixo)
+- [x] Aprovação da especificação (2026-12-10); ajustes pelas telas de `docs/design/` nos ADR-026 a ADR-031
 - [ ] Fase 2: plano técnico (`.ohana/plano.md`)
 - [ ] Fase 3: tarefas
 - [ ] Fase 4: execução
@@ -18,9 +18,5 @@ _As tarefas T001... são criadas na Fase 3._
 
 ## Bloqueios e pendências do responsável
 
-1. Confirmar "empresa" = Cliente do NOC (ADR-003).
-2. Docker não está instalado nesta máquina; definir motor gratuito (ADR-014, spec 11).
-3. Confirmar escopo: objetivos da spec 01 (inventário, KB, GMUD, vencimentos, configurações, API) como essenciais.
-4. Caixa IMAP para respostas por e-mail (ADR-010).
-5. Push para o GitHub (ADR-023).
-6. Telas em `docs/design/` (ADR-024).
+1. SLA ("SLA em risco", "SLA cumprido") aparece nas telas, mas não está na spec: fica de fora até decisão (ADR-027).
+2. Perfis "Analista N1/N2" e "Gestor de Mudanças" aparecem nas telas; seguem os 4 perfis da spec até decisão (ADR-027).

@@ -8,11 +8,11 @@ Tenho protótipo/telas prontas (Figma, Stitch, imagens)
 
 ## Links ou caminhos das telas/protótipos
 
-- docs/design/ (pasta ainda não existe no projeto; até as telas chegarem vale o ADR-024)
+- `docs/design/`: 14 telas (HTML do Stitch) e `os_ris_design_system.md`. São a referência visual (ADR-027); cores da marca e tipografia conforme ADR-028.
 
 ## Modelo de estilo
 
-Minimalista e limpo, com densidade adequada a NOC (tabelas compactas, filtros visíveis). Ver ADR-024.
+Minimalismo funcional e modernismo corporativo, conforme `docs/design/os_ris_design_system.md`: superfícies em camadas tonais, bordas finas, sem sombras pesadas. Ver ADR-027.
 
 ## Densidade das telas
 
@@ -24,11 +24,11 @@ Usar os do modelo
 
 ## Navegação principal
 
-Usuários internos: barra lateral recolhível (Início, Chamados, GMUD, Clientes, Inventário, Base de conhecimento, Configurações, Auditoria), conforme o perfil. Requisitantes: portal com barra superior (Meus chamados, Novo chamado, Perfil). Ver ADR-024.
+Usuários internos: barra lateral recolhível (240 px / 72 px; gaveta abaixo de 768 px) com Dashboard, Chamados, Ativos, Licenças, GMUDs, Clientes, Base de conhecimento e Configurações; Configurações tem abas (Usuários, Definições de alerta, Definições de tickets, Segurança, Tokens de API, Auditoria, Meu perfil; Relatórios na fase de desejáveis), conforme o perfil. Requisitantes: portal sem barra lateral (Meus chamados, Abrir chamado, Meu perfil). Ver ADR-027.
 
 ## Conjunto de ícones
 
-lucide-react (gratuito, traço consistente, combina com shadcn/ui). Ver ADR-012.
+lucide-react (gratuito, traço consistente, combina com shadcn/ui); as telas usam Material Symbols por CDN, substituídos por ícones equivalentes. Ver ADR-012 e ADR-028.
 
 ## Telas principais (uma por linha, com o que cada uma mostra)
 
@@ -40,12 +40,13 @@ Confiável, ágil e organizada: informação importante primeiro, poucos cliques
 
 ## Sites ou apps de referência (e o que você gosta neles)
 
-- Linear: clareza, listas rápidas, atalhos.
+- As telas do responsável em `docs/design/` (referência principal).
+- Linear: clareza, listas rápidas.
 - Zendesk / Freshdesk: fluxo de atendimento e histórico do chamado.
 
 ## Tema de cores
 
-Claro (tokens permitem tema escuro no futuro).
+Claro por padrão e escuro opcional (alternador, respeita a preferência do sistema), conforme o design system. Ver ADR-028.
 
 ## Dispositivos-alvo
 
@@ -73,14 +74,15 @@ Implemente estes valores como tokens (variáveis CSS ou tema da biblioteca). Nen
 | Token | Valor | Uso |
 |---|---|---|
 | `color-primary` | #0e4e41 | Ações principais, links, foco |
-| `color-secondary` | #49d0a7 | Destaques secundários |
+| `color-secondary` | #49d0a7 | Destaques secundários (e primária no tema escuro, se o contraste permitir) |
 | `color-success` | #16A34A | Sucesso |
 | `color-warning` | #D97706 | Aviso |
 | `color-danger` | #DC2626 | Erro, ações destrutivas |
 | `color-info` | #0284C7 | Informação |
-| `font` | Inter (local, via `next/font`) | Tipografia (Google Fonts ou fonte local) |
-| `radius` | 8px | Cantos de botões, campos e cards |
+| `font` | Red Hat Text (títulos), Instrument Sans (texto), Source Code Pro (códigos INC/AST/GMUD); locais via `next/font` | Tipografia (Google Fonts ou fonte local) |
+| `radius` | 8px (controles), 12px (cards), 9999px (selos) | Cantos, conforme o design system |
 | `space` | 4, 8, 16, 24, 32 px | Escala de espaçamento (densidade confortável) |
+| superfícies e neutros | `docs/design/os_ris_design_system.md` | Fundo, cards, bordas, texto (claro e escuro) |
 
 Ajuste os tons se necessário para garantir contraste mínimo de 4,5:1 entre texto e fundo (WCAG AA).
 
@@ -90,31 +92,31 @@ Ajuste os tons se necessário para garantir contraste mínimo de 4,5:1 entre tex
 
 ## Mapa de telas
 
-| # | Tela | Rota | Perfis | Histórias |
-|---|---|---|---|---|
-| T1 | Login (e-mail/senha, depois código MFA) | `/login` | todos | H01, H04 |
-| T2 | Esqueci minha senha / redefinir | `/forgot-password`, `/reset-password` | todos | H02 |
-| T3 | Ativar conta (convite) | `/activate` | todos | H03 |
-| T4 | Meu perfil (dados, senha, MFA) | `/profile` | todos (MFA só internos) | H04 |
-| T5 | Início do analista (meus chamados, sem responsável, vencimentos 30 d, próximas GMUDs) | `/` | internos | H14, H25, H27 |
-| T6 | Lista de chamados (filtros, busca) | `/tickets` | internos | H14, H16 |
-| T7 | Novo chamado (em nome do requisitante) | `/tickets/new` | internos | H14 |
-| T8 | Detalhe do chamado (histórico, resposta/nota, campos, atribuição, tempo) | `/tickets/[id]` | internos | H15, H16 |
-| T9 | Portal: meus chamados | `/portal` | requisitante | H10 |
-| T10 | Portal: novo chamado | `/portal/new` | requisitante | H09 |
-| T11 | Portal: detalhe (responder, fechar, reabrir) | `/portal/tickets/[id]` | requisitante | H10, H11, H12 |
-| T12 | Clientes (lista) e cliente (dados, informações adicionais, abas: requisitantes, ativos, licenças, chamados, GMUDs) | `/clients`, `/clients/[id]` | internos | H06, H07, H08 |
-| T13 | Catálogo (tipos, fabricantes, modelos) | `/inventory/catalog` | internos | H22 |
-| T14 | Ativos (lista, cadastro, detalhe com licenças) | `/inventory/assets` | internos | H23, H24 |
-| T15 | Licenças (lista, cadastro, detalhe com ativos associados) | `/inventory/licenses` | internos | H24 |
-| T16 | Base de conhecimento (busca, artigo, editor) | `/kb` | internos | H26 |
-| T17 | GMUDs (lista/calendário, cadastro, detalhe) | `/changes` | internos | H27 |
-| T18 | Configurações: chamados (status, regras, prazos) | `/settings/tickets` | admin, gerente | H18 |
-| T19 | Configurações: e-mail e notificações | `/settings/email` | admin, gerente | H20, H25 |
-| T20 | Configurações: segurança | `/settings/security` | admin | H20 |
-| T21 | Usuários internos | `/settings/users` | admin | H05, H04 |
-| T22 | Tokens de API | `/settings/api-tokens` | admin | H21 |
-| T23 | Auditoria | `/audit` | admin | H19 |
-| T24 | Catálogo de design (só desenvolvimento) | `/_design` | dev | — |
+| # | Tela | Rota | Perfis | Histórias | Referência em `docs/design/` |
+|---|---|---|---|---|---|
+| T1 | Login (e-mail/senha, depois código MFA) | `/login` | todos | H01, H04 | login_os_ris |
+| T2 | Esqueci minha senha / redefinir | `/forgot-password`, `/reset-password` | todos | H02 | recuperar_senha_os_ris |
+| T3 | Ativar conta (convite) | `/activate` | todos | H03 | sem tela (seguir o padrão) |
+| T4 | Meu perfil (dados, senha, MFA) | `/profile` | todos (MFA só internos) | H04 | meu_perfil_os_ris |
+| T5 | Dashboard (chamados ativos, chamados por status, licenças a vencer, próximas GMUDs, chamados recentes) | `/` | internos | H14, H25, H27 | dashboard_inicial_os_ris |
+| T6 | Lista de chamados (filtros, busca) | `/tickets` | internos | H14, H16 | chamados_analistas_os_ris |
+| T7 | Novo chamado (em nome do requisitante) | `/tickets/new` | internos | H14 | chamados_analistas_os_ris (modal) |
+| T8 | Detalhe do chamado (histórico, resposta/nota, campos, atribuição, tempo) | `/tickets/[id]` | internos | H15, H16 | chamados_analistas_os_ris (painel) |
+| T9 | Portal: meus chamados | `/portal` | requisitante | H10 | meus_chamados_requisitante_os_ris |
+| T10 | Portal: novo chamado | `/portal/new` | requisitante | H09 | meus_chamados_requisitante_os_ris (modal) |
+| T11 | Portal: detalhe (responder, fechar, reabrir) e aprovação de GMUD | `/portal/tickets/[id]`, `/portal/changes/[id]` | requisitante | H10, H11, H12, H27 | meus_chamados_requisitante_os_ris (painel) |
+| T12 | Clientes (lista) e cliente (dados, informações adicionais, abas: requisitantes, ativos, licenças, chamados, GMUDs) | `/clients`, `/clients/[id]` | internos | H06, H07, H08 | clientes_os_ris |
+| T13 | Catálogo (tipos, fabricantes, modelos), acessível por Ativos | `/assets/catalog` | internos | H22 | sem tela (seguir o padrão) |
+| T14 | Ativos (lista, cadastro, detalhe com licenças) | `/assets` | internos | H23, H24 | ativos_e_licen_as_os_ris |
+| T15 | Licenças (lista, cadastro, detalhe com ativos associados) | `/licenses` | internos | H24 | licen_as_os_ris |
+| T16 | Base de conhecimento (busca, artigo, editor) | `/kb` | internos | H26 | sem tela (seguir o padrão) |
+| T17 | GMUDs (lista, cadastro, detalhe, aprovação) | `/changes` | internos | H27 | gmuds_os_ris |
+| T18 | Configurações: chamados (status, regras, prazos) | `/settings/tickets` | admin, gerente | H18 | configura_es_defini_es_de_tickets_os_ris |
+| T19 | Configurações: e-mail e notificações | `/settings/email` | admin, gerente | H20, H25 | configura_es_defini_es_de_alerta_os_ris |
+| T20 | Configurações: segurança | `/settings/security` | admin | H20 | sem tela (seguir o padrão) |
+| T21 | Usuários internos | `/settings/users` | admin | H05, H04 | configura_es_usu_rios_os_ris |
+| T22 | Tokens de API | `/settings/api-tokens` | admin | H21 | sem tela (seguir o padrão) |
+| T23 | Auditoria | `/settings/audit` | admin | H19 | sem tela (seguir o padrão) |
+| T24 | Catálogo de design (só desenvolvimento) | `/_design` | dev | — | sem tela (seguir o padrão) |
 
-**Navegação:** login → (requisitante) T9 · (interno) T5. T5 → T6 → T8. T9 → T11 / T10. A barra lateral leva a T6, T17, T12, T13–T15, T16, T18–T23 conforme o perfil. Links de e-mail abrem T8 (interno) ou T11 (requisitante), passando pelo login se necessário.
+Rotas de configurações ficam sob `/settings/*` como abas. **Navegação:** login → (requisitante) T9 · (interno) T5. T5 → T6 → T8. T9 → T11 / T10. A barra lateral leva a T6, T17, T12, T13–T15, T16, T18–T23 conforme o perfil. Links de e-mail abrem T8 (interno) ou T11 (requisitante), passando pelo login se necessário.

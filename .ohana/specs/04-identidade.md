@@ -36,7 +36,7 @@ Dourado e ornamentos "egípcios" literais, hieróglifos, gradientes, sombras, ma
 
 ## Tipografia
 
-Inter (ADR-012)
+Red Hat Text (títulos), Instrument Sans (texto), Source Code Pro (códigos), conforme as telas (ADR-028)
 
 ## Tom de voz dos textos da interface
 
