@@ -74,3 +74,23 @@ export async function login(
   const csrf = cookieValue(response.headers['set-cookie'], CSRF_COOKIE) ?? '';
   return { agent, csrf, body: response.body as Record<string, unknown> };
 }
+
+/** Agente logado com o cabeçalho CSRF já aplicado nas escritas. */
+export function withCsrf({ agent, csrf }: LoggedAgent) {
+  return {
+    get: (path: string) => agent.get(path),
+    post: (path: string) => agent.post(path).set('X-CSRF-Token', csrf),
+    patch: (path: string) => agent.patch(path).set('X-CSRF-Token', csrf),
+    delete: (path: string) => agent.delete(path).set('X-CSRF-Token', csrf),
+  };
+}
+
+/** Atalho: cria o usuário e devolve o agente logado com CSRF. */
+export async function loginAs(
+  app: INestApplication,
+  prisma: PrismaClient,
+  options: UserOptions = {},
+) {
+  const user = await createUser(prisma, options);
+  return { user, agent: withCsrf(await login(app, user.email!)) };
+}

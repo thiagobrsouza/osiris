@@ -5,16 +5,7 @@ import type { PrismaClient } from '../../src/generated/prisma/client';
 import { Mailer, MemoryMailer } from '../../src/modules/notifications/mailer';
 import { createTestApp } from '../helpers/create-test-app';
 import { createTestPrisma, resetDatabase } from '../helpers/database';
-import { createClient, createUser, login, type LoggedAgent } from '../helpers/factories';
-
-/** Agente com o cabeçalho CSRF já aplicado nas escritas. */
-function withCsrf({ agent, csrf }: LoggedAgent) {
-  return {
-    get: (path: string) => agent.get(path),
-    post: (path: string) => agent.post(path).set('X-CSRF-Token', csrf),
-    patch: (path: string) => agent.patch(path).set('X-CSRF-Token', csrf),
-  };
-}
+import { createClient, createUser, login, withCsrf } from '../helpers/factories';
 
 describe('H05: gestão de usuários internos', () => {
   let app: INestApplication;

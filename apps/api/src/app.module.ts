@@ -14,6 +14,7 @@ import { HealthModule } from './modules/health/health.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { UsersModule } from './modules/users/users.module';
+import { ClientsModule } from './modules/clients/clients.module';
 import { SystemModule } from './modules/system/system.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -76,6 +77,7 @@ export const LOG_REDACT_PATHS = [
     NotificationsModule,
     AuthModule,
     UsersModule,
+    ClientsModule,
     HealthModule,
     SystemModule,
   ],
