@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { Eye, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -22,6 +22,8 @@ export interface AppShellProps {
   headerActions?: ReactNode;
   /** Contadores ao lado dos itens (chave do item → quantidade). */
   counts?: Partial<Record<string, number>>;
+  /** Encerrar a sessão (botão "Sair" no rodapé da barra). */
+  onLogout?: () => void;
   children: ReactNode;
 }
 
@@ -70,6 +72,7 @@ export function AppShell({
   breadcrumb = [],
   headerActions,
   counts = {},
+  onLogout,
   children,
 }: AppShellProps) {
   const pathname = usePathname() ?? '/';
@@ -192,7 +195,14 @@ export function AppShell({
             collapsed={compact}
             onNavigate={closeDrawer}
           />
-          <UserBadge user={user} compact={compact} />
+          <div className={cn('flex items-center justify-between gap-1', compact && 'flex-col')}>
+            <UserBadge user={user} compact={compact} />
+            {onLogout && (
+              <IconButton label={t.logout} onClick={onLogout}>
+                <LogOut size={18} aria-hidden />
+              </IconButton>
+            )}
+          </div>
         </div>
       </aside>
 

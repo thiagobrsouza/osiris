@@ -4,6 +4,7 @@ export interface AuthUser {
   id: string;
   name: string;
   email: string | null;
+  phone: string | null;
   role: Role;
   status: UserStatus;
   clientId: string | null;

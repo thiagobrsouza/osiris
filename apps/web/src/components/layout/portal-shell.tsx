@@ -1,9 +1,10 @@
 'use client';
 
-import { Eye } from 'lucide-react';
+import { Eye, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { IconButton } from '@/components/ui/icon-button';
 import { cn } from '@/lib/cn';
 import { messages } from '@/messages/pt-BR';
 import { PORTAL_ITEMS, isActive } from './navigation';
@@ -13,11 +14,12 @@ import { UserBadge, type ShellUser } from './user-badge';
 export interface PortalShellProps {
   user: ShellUser;
   headerActions?: ReactNode;
+  onLogout?: () => void;
   children: ReactNode;
 }
 
 /** Estrutura do portal do requisitante: barra superior, sem barra lateral (spec 03). */
-export function PortalShell({ user, headerActions, children }: PortalShellProps) {
+export function PortalShell({ user, headerActions, onLogout, children }: PortalShellProps) {
   const pathname = usePathname() ?? '/portal';
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -74,6 +76,11 @@ export function PortalShell({ user, headerActions, children }: PortalShellProps)
             <span className="hidden md:block">
               <UserBadge user={user} />
             </span>
+            {onLogout && (
+              <IconButton label={messages.layout.logout} onClick={onLogout}>
+                <LogOut size={18} aria-hidden />
+              </IconButton>
+            )}
           </div>
         </div>
       </header>

@@ -3,7 +3,7 @@ import { initials, type Role } from './navigation';
 
 export interface ShellUser {
   name: string;
-  email: string;
+  email: string | null;
   role: Role;
 }
 

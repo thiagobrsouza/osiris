@@ -1,32 +1,81 @@
+/** Campo com erro devolvido pela API. */
+export interface ApiFieldError {
+  field: string;
+  message: string;
+}
+
 /** Erro no formato único da API (application/problem+json). */
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly code: string,
     message: string,
+    public readonly fields: ApiFieldError[] = [],
   ) {
     super(message);
     this.name = 'ApiError';
   }
 }
 
-/** Chamada à API pelo mesmo domínio (/api), enviando cookies de sessão. */
-export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`/api${path}`, {
-    ...init,
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json', ...init?.headers },
-  });
+export const CSRF_COOKIE = 'osiris_csrf';
+
+/** Lê o token CSRF do cookie (não é httpOnly de propósito: o site o devolve no cabeçalho). */
+export function readCsrfToken(
+  cookie: string = typeof document === 'undefined' ? '' : document.cookie,
+): string {
+  const entry = cookie.split('; ').find((part) => part.startsWith(`${CSRF_COOKIE}=`));
+  return entry ? decodeURIComponent(entry.slice(CSRF_COOKIE.length + 1)) : '';
+}
+
+type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+
+/** Chamada à API pelo mesmo domínio (/api), com cookies de sessão e CSRF nas escritas. */
+export async function apiRequest<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (method !== 'GET') headers['X-CSRF-Token'] = readCsrfToken();
+
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method,
+      credentials: 'same-origin',
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(
+      0,
+      'NETWORK_ERROR',
+      'Sem conexão com o servidor. Verifique a rede e tente de novo.',
+    );
+  }
+
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as {
+    const problem = (await response.json().catch(() => null)) as {
       code?: string;
       message?: string;
+      fields?: ApiFieldError[];
     } | null;
     throw new ApiError(
       response.status,
-      body?.code ?? 'HTTP_ERROR',
-      body?.message ?? `Erro ${response.status}`,
+      problem?.code ?? 'HTTP_ERROR',
+      problem?.message ?? `Erro ${response.status}`,
+      problem?.fields ?? [],
     );
   }
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
+}
+
+export function apiGet<T>(path: string): Promise<T> {
+  return apiRequest<T>('GET', path);
+}
+
+export function apiPost<T>(path: string, body?: unknown): Promise<T> {
+  return apiRequest<T>('POST', path, body ?? {});
+}
+
+export function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  return apiRequest<T>('PATCH', path, body);
 }

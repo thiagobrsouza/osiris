@@ -49,6 +49,6 @@ describe('HelloStatus', () => {
   it('trata falha de rede', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new Error('rede indisponível')));
     render(<HelloStatus />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('rede indisponível');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sem conexão com o servidor');
   });
 });

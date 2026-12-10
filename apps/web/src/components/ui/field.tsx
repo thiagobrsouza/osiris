@@ -1,5 +1,7 @@
+import { Eye, EyeOff } from 'lucide-react';
 import {
   useId,
+  useState,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
@@ -91,6 +93,52 @@ export function TextField({
         )}
         {...props}
       />
+    </FieldShell>
+  );
+}
+
+export type PasswordFieldProps = CommonProps & Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>;
+
+/** Campo de senha com botão para mostrar/ocultar. */
+export function PasswordField({
+  label,
+  hint,
+  error,
+  id,
+  required,
+  className,
+  ...props
+}: PasswordFieldProps) {
+  const generated = useId();
+  const fieldId = id ?? generated;
+  const [visible, setVisible] = useState(false);
+  return (
+    <FieldShell id={fieldId} label={label} hint={hint} error={error} required={required}>
+      <div className="relative">
+        <input
+          id={fieldId}
+          type={visible ? 'text' : 'password'}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(fieldId, hint, error)}
+          className={cn(
+            CONTROL,
+            'h-10 pr-11',
+            error ? 'border-danger' : 'border-outline-variant',
+            className,
+          )}
+          {...props}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible((v) => !v)}
+          aria-label={visible ? messages.common.hidePassword : messages.common.showPassword}
+          aria-pressed={visible}
+          className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-on-surface-variant hover:text-on-surface"
+        >
+          {visible ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+        </button>
+      </div>
     </FieldShell>
   );
 }
