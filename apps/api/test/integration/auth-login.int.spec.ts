@@ -239,6 +239,7 @@ describe('H01: login com e-mail e senha', () => {
     const { agent } = await login(app, user.email!);
     const me = await agent.get(ME).expect(200);
     expect(me.body.user).toMatchObject({ mfaRequired: true, mfaEnabled: false });
+    expect(me.body.permissions).toContain('tickets:manage');
   });
 });
 

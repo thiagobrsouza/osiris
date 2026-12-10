@@ -3,6 +3,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { APP_CONFIG, ConfigModule, type AppConfig } from './config/config.module';
+import { AuthCommonModule } from './common/auth/auth-common.module';
+import { PermissionGuard } from './common/auth/permission.guard';
 import { SessionGuard } from './common/auth/session.guard';
 import { THROTTLE_TTL_MS } from './common/http/throttle';
 import { AuditModule } from './modules/audit/audit.module';
@@ -65,15 +67,17 @@ export const LOG_REDACT_PATHS = [
     }),
     PrismaModule,
     SettingsModule,
+    AuthCommonModule,
     AuditModule,
     AuthModule,
     HealthModule,
     SystemModule,
   ],
   providers: [
-    // Ordem importa: primeiro o limite de requisições, depois a sessão.
+    // Ordem importa: limite de requisições, sessão e, por fim, permissões.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: SessionGuard },
+    { provide: APP_GUARD, useClass: PermissionGuard },
   ],
 })
 export class AppModule {}

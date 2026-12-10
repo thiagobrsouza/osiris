@@ -3,6 +3,7 @@ import request from 'supertest';
 import type { Prisma, PrismaClient, Role, UserStatus } from '../../src/generated/prisma/client';
 import { hashPassword } from '../../src/common/security/password';
 import { CSRF_COOKIE } from '../../src/common/auth/cookies';
+import { withCnpjCheckDigits } from '../../src/common/validation/cnpj';
 
 export const TEST_PASSWORD = 'senha-de-teste-segura';
 
@@ -38,7 +39,6 @@ export async function createUser(prisma: PrismaClient, options: UserOptions = {}
 
 export async function createClient(prisma: PrismaClient, name = `Cliente ${++counter}`) {
   const base = String(10_000_000 + counter).padStart(8, '0');
-  const { withCnpjCheckDigits } = await import('../../src/common/validation/cnpj');
   return prisma.client.create({ data: { name, cnpj: withCnpjCheckDigits(`${base}0001`) } });
 }
 

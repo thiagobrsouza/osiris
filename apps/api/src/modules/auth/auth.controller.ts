@@ -5,6 +5,7 @@ import type { Request, Response } from 'express';
 import { APP_CONFIG, type AppConfig } from '../../config/config.module';
 import { AllowMfaPending, AllowMfaSetup, CurrentAuth, Public } from '../../common/auth/decorators';
 import type { AuthContext, AuthUser } from '../../common/auth/auth.types';
+import { permissionsFor, type Permission } from '../../common/auth/permissions';
 import { clearSessionCookies, setSessionCookies } from '../../common/auth/cookies';
 import { ZodPipe } from '../../common/http/zod-pipe';
 import { AUTH_THROTTLE } from '../../common/http/throttle';
@@ -52,7 +53,7 @@ export class AuthController {
 
   @AllowMfaSetup()
   @Get('me')
-  me(@CurrentAuth() auth: AuthContext): { user: AuthUser } {
-    return { user: auth.user };
+  me(@CurrentAuth() auth: AuthContext): { user: AuthUser; permissions: Permission[] } {
+    return { user: auth.user, permissions: permissionsFor(auth.user.role) };
   }
 }
