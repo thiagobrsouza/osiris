@@ -1,0 +1,30 @@
+/*
+ * Tokens de design do Osiris (spec 03, ADR-028). Nenhuma cor, fonte ou espaçamento solto no código:
+ * use estas variáveis (ou as classes do Tailwind geradas a partir delas em globals.css).
+ * A paleta completa (superfícies claro/escuro) entra na T009.
+ */
+:root {
+  --color-primary: #0e4e41;
+  --color-on-primary: #ffffff;
+  --color-secondary: #49d0a7;
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-info: #0284c7;
+
+  --color-background: #f8f9fb;
+  --color-surface: #ffffff;
+  --color-on-surface: #191c1e;
+  --color-on-surface-variant: #3e4947;
+  --color-outline-variant: #bdc9c6;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+}
