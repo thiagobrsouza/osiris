@@ -20,7 +20,7 @@
     "test:unit": "npm run test:unit --workspaces --if-present",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
-    "audit:deps": "npm audit --audit-level=high --omit=dev"
+    "audit:deps": "npm audit --audit-level=high"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -38,5 +38,11 @@
     "esbuild@0.28.2": true,
     "prisma@7.10.1": true,
     "@scarf/scarf": false
+  },
+  "overrides": {
+    "effect": "^3.22.6",
+    "@nestjs/cli": {
+      "minimatch": "^11.0.12"
+    }
   }
 }

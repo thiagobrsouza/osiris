@@ -35,6 +35,7 @@
     "@nestjs/cli": "^12.0.15",
     "@nestjs/testing": "^12.6.3",
     "@swc/core": "^1.16.30",
+    "@types/express": "^5.0.6",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "@vitest/coverage-v8": "^5.1.2",
