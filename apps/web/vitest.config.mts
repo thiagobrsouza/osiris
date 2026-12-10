@@ -12,8 +12,12 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'text', 'html'],
-      // Partes críticas do web: lógica em lib/ e features/ (spec 10).
-      include: ['src/lib/**/*.{ts,tsx}', 'src/features/**/*.{ts,tsx}'],
+      // Partes críticas do web: lógica (lib/), telas (features/) e componentes reutilizados (spec 10).
+      include: [
+        'src/lib/**/*.{ts,tsx}',
+        'src/features/**/*.{ts,tsx}',
+        'src/components/**/*.{ts,tsx}',
+      ],
       exclude: ['**/*.test.{ts,tsx}'],
       thresholds: { lines: 80, branches: 80, functions: 80, statements: 80 },
     },
