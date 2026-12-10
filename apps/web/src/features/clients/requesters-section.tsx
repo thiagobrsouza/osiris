@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Mail, Pencil, RotateCcw, Trash2, UserMinus, UserPlus } from 'lucide-react';
+import { EyeOff, Mail, Pencil, RotateCcw, Trash2, UserMinus, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,7 @@ import {
 } from './types';
 
 const t = messages.clients;
+const p = messages.privacy;
 const status = messages.users.status;
 const PAGE_SIZE = 20;
 
@@ -33,17 +34,22 @@ const TONE = {
   ANONYMIZED: 'neutral',
 } as const;
 
+/** O servidor já grava "Titular anonimizado #id" no nome (ADR-017). */
 export function displayName(r: RequesterView): string {
-  return r.status === 'ANONYMIZED' ? t.anonymizedName(r.id) : r.name;
+  return r.status === 'ANONYMIZED' && !r.name.startsWith('Titular')
+    ? t.anonymizedName(r.id)
+    : r.name;
 }
 
 /** H07: requisitantes do cliente selecionado. */
 export function RequestersSection({
   client,
   canDelete,
+  canAnonymize = false,
 }: {
   client: ClientView;
   canDelete: boolean;
+  canAnonymize?: boolean;
 }) {
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -142,6 +148,20 @@ export function RequestersSection({
               >
                 <RotateCcw size={16} aria-hidden />
               </IconButton>
+            )}
+            {canAnonymize && (
+              <ConfirmDialog
+                trigger={
+                  <IconButton label={p.action(r.name)}>
+                    <EyeOff size={16} aria-hidden />
+                  </IconButton>
+                }
+                title={p.title}
+                description={p.description}
+                confirmLabel={p.confirm}
+                confirmationText={p.confirmWord}
+                onConfirm={() => act(() => apiPost(`/v1/users/${r.id}/anonymize`), p.done)}
+              />
             )}
             {canDelete && (
               <ConfirmDialog

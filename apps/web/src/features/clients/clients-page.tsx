@@ -302,6 +302,7 @@ export function ClientsPage() {
                 key={selected.id}
                 client={selected}
                 canDelete={permissions.includes('requesters:delete')}
+                canAnonymize={permissions.includes('privacy:anonymize')}
               />
             </>
           ) : (

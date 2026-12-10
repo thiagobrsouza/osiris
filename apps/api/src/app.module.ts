@@ -16,6 +16,7 @@ import { SettingsModule } from './modules/settings/settings.module';
 import { UsersModule } from './modules/users/users.module';
 import { ClientsModule } from './modules/clients/clients.module';
 import { RequestersModule } from './modules/requesters/requesters.module';
+import { PrivacyModule } from './modules/privacy/privacy.module';
 import { SystemModule } from './modules/system/system.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -80,6 +81,7 @@ export const LOG_REDACT_PATHS = [
     UsersModule,
     ClientsModule,
     RequestersModule,
+    PrivacyModule,
     HealthModule,
     SystemModule,
   ],

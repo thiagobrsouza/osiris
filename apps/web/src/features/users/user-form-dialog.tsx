@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Mail, ShieldOff } from 'lucide-react';
+import { EyeOff, Mail, ShieldOff } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
@@ -221,6 +221,28 @@ export function UserFormDialog({
           />
         )}
 
+        {editing && (user.status === 'INACTIVE' || user.status === 'ARCHIVED') && (
+          <ConfirmDialog
+            trigger={
+              <Button
+                variant="danger"
+                className="self-start"
+                icon={<EyeOff size={16} aria-hidden />}
+              >
+                {messages.privacy.button}
+              </Button>
+            }
+            title={messages.privacy.title}
+            description={messages.privacy.description}
+            confirmLabel={messages.privacy.confirm}
+            confirmationText={messages.privacy.confirmWord}
+            onConfirm={async () => {
+              await apiPost(`/v1/users/${user.id}/anonymize`);
+              await done(messages.privacy.done);
+              onOpenChange(false);
+            }}
+          />
+        )}
         {editing && (user.status === 'PENDING' || user.mfaEnabled) && (
           <div className="flex flex-wrap gap-2">
             {user.status === 'PENDING' && (

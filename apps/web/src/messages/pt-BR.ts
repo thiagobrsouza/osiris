@@ -340,6 +340,16 @@ export const messages = {
     requesterSaved: 'Requisitante atualizado',
     anonymizedName: (id: string) => `Titular anonimizado #${id.slice(0, 8)}`,
   },
+  privacy: {
+    action: (name: string) => `Anonimizar ${name}`,
+    button: 'Anonimizar titular (LGPD)',
+    title: 'Anonimizar este titular?',
+    description:
+      'Nome, e-mail e telefone serão apagados e as sessões encerradas. Os chamados continuam, exibindo "Titular anonimizado". Esta ação não pode ser desfeita.',
+    confirmWord: 'ANONIMIZAR',
+    confirm: 'Anonimizar',
+    done: 'Titular anonimizado',
+  },
   design: {
     title: 'Catálogo de design',
     description:
