@@ -251,7 +251,7 @@
 - **Data:** 2026-12-10
 - **Status:** Aceita
 - **Contexto:** as telas usam primária #005C55 e fontes Red Hat Text, Instrument Sans e Source Code Pro, com modo claro e escuro. A spec 03 manda usar as cores da identidade (#0e4e41 e #49d0a7) no lugar das cores do modelo.
-- **Decisão:** cores da marca da spec 04 (`color-primary` #0e4e41, `color-secondary` #49d0a7) e as superfícies e neutros do design system das telas. Tipografia das telas (Red Hat Text nos títulos, Instrument Sans no texto, Source Code Pro nos códigos), servida localmente via `next/font`, no lugar da Inter do ADR-012. Tema claro por padrão e escuro opcional (alternador no cabeçalho, respeitando a preferência do sistema), com tons validados para contraste AA.
+- **Decisão:** cores da marca da spec 04 (`color-primary` #0e4e41, `color-secondary` #49d0a7) e as superfícies e neutros do design system das telas. Tipografia das telas (Red Hat Text nos títulos, Instrument Sans no texto, Source Code Pro nos códigos), servida localmente pelos pacotes `@fontsource-variable/*` (o build não depende do Google Fonts; ajuste na T009), no lugar da Inter do ADR-012. Tema claro por padrão e escuro opcional (alternador no cabeçalho, respeitando a preferência do sistema), com tons validados para contraste AA.
 - **Alternativas consideradas:** usar as cores do Stitch (contraria a spec 03).
 - **Consequências:** os tokens do design system viram variáveis CSS; os ícones continuam lucide (as telas usam Material Symbols por CDN, o que traria dependência externa e outro estilo).
 

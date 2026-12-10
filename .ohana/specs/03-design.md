@@ -79,7 +79,7 @@ Implemente estes valores como tokens (variáveis CSS ou tema da biblioteca). Nen
 | `color-warning` | #D97706 | Aviso |
 | `color-danger` | #DC2626 | Erro, ações destrutivas |
 | `color-info` | #0284C7 | Informação |
-| `font` | Red Hat Text (títulos), Instrument Sans (texto), Source Code Pro (códigos INC/AST/GMUD); locais via `next/font` | Tipografia (Google Fonts ou fonte local) |
+| `font` | Red Hat Text (títulos), Instrument Sans (texto), Source Code Pro (códigos INC/AST/GMUD); servidas localmente pelos pacotes `@fontsource-variable/*` | Tipografia (Google Fonts ou fonte local) |
 | `radius` | 8px (controles), 12px (cards), 9999px (selos) | Cantos, conforme o design system |
 | `space` | 4, 8, 16, 24, 32 px | Escala de espaçamento (densidade confortável) |
 | superfícies e neutros | `docs/design/os_ris_design_system.md` | Fundo, cards, bordas, texto (claro e escuro) |

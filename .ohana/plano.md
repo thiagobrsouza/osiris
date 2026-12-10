@@ -450,4 +450,4 @@ Trocas em relação aos ADRs: **zod no lugar de class-validator** na API, para t
 | Versões muito novas (Node 26, Nest 12, Next 16, Prisma 7, TS 6) | incompatibilidades | versões fixadas no lockfile; evitar RCs; TS 6 por compatibilidade do lint |
 | Fim de linha CRLF no Windows | scripts `.sh` quebrados no contêiner | `.gitattributes` com LF (exceto `.ps1`/`.cmd`) |
 | Perda da `ENCRYPTION_KEY` | MFA e senhas SMTP/IMAP inutilizáveis | documentar no README; guardar fora do servidor; sem backup do banco (decisão do responsável), avisar no README |
-| Telas do Stitch usam CDN (Tailwind, Material Symbols, Google Fonts) | dependência externa e CSP | reimplementar com Tailwind local, lucide e fontes via `next/font` (servidas localmente) |
+| Telas do Stitch usam CDN (Tailwind, Material Symbols, Google Fonts) | dependência externa e CSP | reimplementar com Tailwind local, lucide e fontes via pacotes `@fontsource-variable/*` (servidas localmente; o build não depende do Google Fonts) |

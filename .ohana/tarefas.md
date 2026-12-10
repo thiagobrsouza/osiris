@@ -25,9 +25,9 @@
 
 ## Fase 2: Design system e shell
 
-- [ ] **T009** Tokens completos (marca + superfícies claro/escuro do design system), fontes locais (Red Hat Text, Instrument Sans, Source Code Pro), alternador de tema · — · T008 · contraste AA validado nos pares texto/fundo.
-- [ ] **T010** Componentes base: botões (primário, secundário, fantasma, perigo), campo, seleção, caixa de marcação, tabela (vazio/carregando), card, modal de confirmação, toast, selo de status, paginação, cabeçalho de página · — · T009 · todos visíveis em `/_design` (só dev); testes dos que têm lógica.
-- [ ] **T011** Shell: barra lateral recolhível (240/72 px, gaveta < 768 px), cabeçalho com usuário, abas de Configurações, layout do portal; estados carregando/vazio/erro padrão · — · T010 · navegação conforme `docs/design`; responsivo.
+- [x] **T009** Tokens completos (marca + superfícies claro/escuro do design system), fontes locais (Red Hat Text, Instrument Sans, Source Code Pro), alternador de tema · — · T008 · contraste AA validado nos pares texto/fundo. ✔ tokens.css claro/escuro (marca + superfícies), fontes @fontsource locais, tema com script anti-piscar; 42 pares de contraste AA testados nos dois temas.
+- [x] **T010** Componentes base: botões (primário, secundário, fantasma, perigo), campo, seleção, caixa de marcação, tabela (vazio/carregando), card, modal de confirmação, toast, selo de status, paginação, cabeçalho de página · — · T009 · todos visíveis em `/_design` (só dev); testes dos que têm lógica. ✔ botões, campos, seleção, caixa, card, selos, tabela (carregando/vazio/erro), paginação, cabeçalho, modal (Radix, com texto de confirmação) e toast; catálogo em /_design (404 em produção).
+- [x] **T011** Shell: barra lateral recolhível (240/72 px, gaveta < 768 px), cabeçalho com usuário, abas de Configurações, layout do portal; estados carregando/vazio/erro padrão · — · T010 · navegação conforme `docs/design`; responsivo. ✔ AppShell (240/72 px, gaveta < 768 px, preferência salva, trilha, contadores), abas de Configurações por perfil, PortalShell; prévias em /_design/shell e /_design/portal; ligação às rotas reais junto com o login (T020).
 
 ## Fase 3: Acesso e contas
 
