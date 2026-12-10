@@ -290,7 +290,7 @@
 
 ### ADR-032: Validação com zod na API e no web
 - **Data:** 2026-12-10
-- **Status:** Proposta (junto com o plano técnico)
+- **Status:** Aceita (aprovação do plano, 2026-12-10)
 - **Contexto:** o plano usa zod para validar o `.env` e os formulários do web; o padrão do NestJS é class-validator.
 - **Decisão:** zod (4.x) também nos DTOs da API, via `nestjs-zod` (gera o OpenAPI a partir dos esquemas).
 - **Alternativas consideradas:** class-validator + class-transformer: dois validadores diferentes no projeto.

@@ -1,23 +1,108 @@
 # Tarefas: Osiris
 
 > Mantido pelo agente. Legenda: `[ ]` pendente · `[~]` em andamento · `[x]` concluída · `[!]` bloqueada (com motivo)
+> Formato: **ID** descrição · histórias · dependências · critério de pronto.
 
 ## Andamento do PROMPT-INICIAL
 
-- [x] Fase 0: leitura e diagnóstico (ADR-001 a ADR-025 em `decisoes.md`)
-- [x] Fase 1: especificação refinada (histórias H01–H31 e matriz de permissões em `02-funcionalidades.md`; mapa de telas em `03-design.md`)
-- [x] Aprovação da especificação (2026-12-10); ajustes pelas telas de `docs/design/` nos ADR-026 a ADR-031
-- [x] Fase 2: plano técnico (`.ohana/plano.md`)
-- [!] Aprovação do plano técnico: aguardando o responsável
-- [ ] Fase 3: tarefas
-- [ ] Fase 4: execução
+- [x] Fase 0: leitura e diagnóstico (ADR-001 a ADR-025)
+- [x] Fase 1: especificação refinada; aprovada em 2026-12-10 (ajustes ADR-026 a ADR-031)
+- [x] Fase 2: plano técnico (`.ohana/plano.md`); aprovado em 2026-12-10 (ADR-032)
+- [x] Fase 3: tarefas (este arquivo)
+- [~] Fase 4: execução
 - [ ] Fase 5: entrega
 
-_As tarefas T001... são criadas na Fase 3._
+## Fase 1: Fundação (esqueleto que anda)
 
-## Fase 1: Fundação
+- [ ] **T001** Base do repositório: `.gitignore`, `.gitattributes`, `.nvmrc` (26), `.env.example`, `README.md` inicial, `CHANGELOG.md` (0.1.0) · — · — · arquivos existem; `git status` limpo após commit.
+- [ ] **T002** Monorepo npm workspaces (`apps/api`, `apps/web`), TypeScript 6, ESLint + Prettier na raiz · — · T001 · `npm run lint` e `npm run format:check` passam.
+- [ ] **T003** API NestJS: config validada com zod (falha sem variável), logs pino JSON com redação, helmet, `/health` e `/health/ready`, OpenAPI em `/api/docs` (dev) · — · T002 · API sobe e responde `/health`; teste unitário da config.
+- [ ] **T004** Prisma 7 + PostgreSQL: schema inicial (`Setting`), primeira migração, seed idempotente, `GET /api/v1/hello` lendo do banco · — · T003 · migração aplica do zero; teste de integração no `db-test` lê o valor do seed.
+- [ ] **T005** Web Next.js: página inicial que chama `/api/v1/hello` (rewrite `/api` em dev) e mostra o dado do banco; tokens base em `tokens.css`; textos em `messages/pt-BR.ts`; logo placeholder em `assets/brand/logo.svg` · — · T004 · tela → API → banco funcionando; teste de componente.
+- [ ] **T006** Vitest + cobertura (≥ 80%, falha abaixo) nos dois apps; `npm audit --audit-level=high` · — · T003–T005 · `npm test` roda unitários + integração e falha se a cobertura cair.
+- [ ] **T007** Docker: Dockerfiles multi-stage não-root com healthcheck (api, web); `docker-compose.yml` (db, db-test, mailpit, api, web); `docker-compose.prod.yml` (db, api, web, caddy) + `Caddyfile` · — · T005 · `docker compose up` sobe tudo e o olá mundo funciona nos contêineres.
+- [ ] **T008** CLI `run.sh`, `run.ps1`, `run.cmd`: setup, start, dev, test, lint, build, help (Windows usa `wsl docker` quando necessário) · — · T006, T007 · todos os comandos rodam no PowerShell; `help` padrão; código de saída ≠ 0 em falha; README documenta.
+
+## Fase 2: Design system e shell
+
+- [ ] **T009** Tokens completos (marca + superfícies claro/escuro do design system), fontes locais (Red Hat Text, Instrument Sans, Source Code Pro), alternador de tema · — · T008 · contraste AA validado nos pares texto/fundo.
+- [ ] **T010** Componentes base: botões (primário, secundário, fantasma, perigo), campo, seleção, caixa de marcação, tabela (vazio/carregando), card, modal de confirmação, toast, selo de status, paginação, cabeçalho de página · — · T009 · todos visíveis em `/_design` (só dev); testes dos que têm lógica.
+- [ ] **T011** Shell: barra lateral recolhível (240/72 px, gaveta < 768 px), cabeçalho com usuário, abas de Configurações, layout do portal; estados carregando/vazio/erro padrão · — · T010 · navegação conforme `docs/design`; responsivo.
+
+## Fase 3: Acesso e contas
+
+- [ ] **T012** Modelo `User`, `Session`, `UserToken`, `MfaRecoveryCode`, `AuditLog`, `Setting(security)`; seed com admin, gerente, analistas e requisitantes de exemplo · H01, H05 · T008 · migração + seed.
+- [ ] **T013** Login/logout com sessão em banco, cookie httpOnly, CSRF, Argon2id, bloqueio após 5 falhas, rate limit, expiração por inatividade · H01 · T012 · testes de integração dos critérios de H01.
+- [ ] **T014** Guard de permissões (matriz RBAC) e escopo de cliente reutilizável · H05 (matriz) · T013 · testes unitários da matriz completa.
+- [ ] **T015** Mailer (SMTP / memória / Mailpit) + modelos de e-mail pt-BR · H02, H03 · T012 · e-mail aparece no Mailpit em dev; teste com adapter em memória.
+- [ ] **T016** Convite e ativação de conta; reenviar convite · H03 · T014, T015 · testes de H03.
+- [ ] **T017** Recuperação de senha por código · H02 · T015 · testes de H02.
+- [ ] **T018** MFA TOTP: configurar, verificar no login, códigos de recuperação, desativar, MFA obrigatório, reset pelo admin · H04 · T013 · testes de H04.
+- [ ] **T019** Auditoria: registro das ações + job de retenção 7 dias · H19 · T013 · testes de H19 (registro e limpeza).
+- [ ] **T020** Telas: login (+ etapa MFA), recuperar senha, ativar conta, meu perfil (dados, senha, MFA) · H01–H04 · T011, T016–T018 · conforme `docs/design`; testes dos formulários.
+- [ ] **T021** Gestão de usuários internos (API + tela Configurações › Usuários): perfis, clientes visíveis, arquivar, último admin protegido · H05 · T014, T016, T020 · testes de H05.
+
+## Fase 4: Clientes e requisitantes
+
+- [ ] **T022** Clientes: API (CNPJ validado, informações adicionais, arquivar, exclusão bloqueada em uso) + isolamento por analista · H06 · T014 · testes de H06 e de isolamento.
+- [ ] **T023** Requisitantes: API (cadastro, convite opcional, reenviar, inativar) · H07 · T016, T022 · testes de H07.
+- [ ] **T024** Tela de clientes e requisitantes · H06, H07 · T011, T022, T023 · conforme `docs/design/clientes_os_ris`.
+- [ ] **T025** Anonimização LGPD (API + ação na tela) · H08 · T023 · testes de H08.
+
+## Fase 5: Chamados
+
+- [ ] **T026** Modelo `TicketStatus`, `Ticket`, `TicketEvent` + sequência `INC-`; status padrão no seed · H09 · T022 · migração.
+- [ ] **T027** API de chamados do requisitante: abrir, listar só os próprios, detalhe sem notas internas, responder, fechar, reabrir em 7 dias · H09–H12 · T026 · testes de H09–H12 e isolamento entre requisitantes.
+- [ ] **T028** API de chamados do analista: fila filtrada por clientes, abrir em nome de requisitante, editar com controle de versão, atribuir, resposta/nota, excluir, ativo vinculado · H14, H15 · T026 · testes de H14–H15.
+- [ ] **T029** Tempo de resolução (soma de períodos com reaberturas) · H16 · T027 · testes de H16.
+- [ ] **T030** Notificações por e-mail do chamado (abertura, resposta, atribuição, status) com `[INC-n]` · H13, H15 · T015, T027 · testes com Mailer em memória.
+- [ ] **T031** Telas: fila e detalhe do analista, novo chamado · H14–H16 · T011, T028 · conforme `chamados_analistas_os_ris`.
+- [ ] **T032** Portal do requisitante: meus chamados, abrir, detalhe, responder, fechar, reabrir · H09–H12 · T011, T027 · conforme `meus_chamados_requisitante_os_ris`.
+
+## Fase 6: Fluxo automático e e-mail de entrada
+
+- [ ] **T033** Configuração do fluxo (3 etapas, status, aviso) API + tela Definições de tickets · H18 · T026 · testes de H18.
+- [ ] **T034** Job de automação (15 min, advisory lock, idempotente, cobranças) · H17 · T030, T033 · testes de H17 com relógio falso.
+- [ ] **T035** Inbox IMAP (adapter real/falso), job de 1 min, vínculo por `[INC-n]`, remetente, dedupe, reabertura por e-mail · H13 · T030 · testes de H13.
+
+## Fase 7: Inventário e alertas
+
+- [ ] **T036** Catálogo: tipos, fabricantes, modelos (API + tela) · H22 · T014 · testes de H22.
+- [ ] **T037** Ativos: API (`AST-n`, status, garantia, arquivar, responsável) + tela · H23 · T036, T022 · testes de H23 e isolamento.
+- [ ] **T038** Licenças: API (saldo com bloqueio em transação, associação em lote) + tela · H24 · T037 · testes de H24, incluindo concorrência.
+- [ ] **T039** Definições de alerta (SMTP/IMAP na tela, testar conexão, prazos, destinatários) · H20, H25 · T015 · testes de H20 (e-mail).
+- [ ] **T040** Job de vencimentos (marcos 1º aviso e reforço, sem duplicar) · H25 · T038, T039 · testes de H25.
+- [ ] **T041** Dashboard (chamados por status, licenças a vencer, próximas GMUDs, recentes) · H14, H25 · T028, T038 · conforme `dashboard_inicial_os_ris`.
+
+## Fase 8: GMUD
+
+- [ ] **T042** GMUD: modelo, `GMUD-n`, transições, aprovação do requisitante (portal/link), chamados relacionados, histórico · H27 · T028 · testes de H27.
+- [ ] **T043** Telas de GMUD e aprovação no portal · H27 · T042 · conforme `gmuds_os_ris`.
+
+## Fase 9: Base de conhecimento
+
+- [ ] **T044** KB: API com busca full-text em português, Markdown sanitizado + telas · H26 · T014 · testes de H26 (busca e sanitização).
+
+## Fase 10: Segurança, integrações e auditoria
+
+- [ ] **T045** Configurações de segurança (política de senha, sessão, bloqueio) API + tela · H20 · T013 · testes de H20 (segurança).
+- [ ] **T046** Tokens de API (criar, escopos, clientes, expiração, revogar) + tela · H21 · T014 · testes de H21.
+- [ ] **T047** Tela de auditoria (filtros) · H19 · T019 · teste de acesso só admin.
+- [ ] **T048** OpenAPI completo e revisado; em produção só para admin autenticado · H21 · T046 · documento gerado sem rotas faltando.
+
+## Fase 11: Entrega (PROMPT-INICIAL, Fase 5)
+
+- [ ] **T049** Dados de exemplo completos para demonstração · — · todas · `run setup` + `run dev` mostram o sistema populado.
+- [ ] **T050** Verificação final: todos os comandos da CLI, Docker do zero, README completo, critérios de aceite marcados em `02-funcionalidades.md`, relatório final · todas · T049 · relatório entregue.
+
+## Fase 12: Desejáveis (só após a Fase 11)
+
+- [ ] **T051** Importação CSV/XLSX de clientes e requisitantes (tela + `run import`) · H31 · T050.
+- [ ] **T052** Relatórios de chamados + "Gerar planilha" · H30 · T050.
+- [ ] **T053** Painel de plantão · H29 · T050.
+- [ ] **T054** Integração Zabbix · H28 · T050.
 
 ## Bloqueios e pendências do responsável
 
-1. SLA ("SLA em risco", "SLA cumprido") aparece nas telas, mas não está na spec: fica de fora até decisão (ADR-027).
-2. Perfis "Analista N1/N2" e "Gestor de Mudanças" aparecem nas telas; seguem os 4 perfis da spec até decisão (ADR-027).
+1. SLA aparece nas telas, mas não está na spec: fica de fora até decisão (ADR-027).
+2. Perfis "Analista N1/N2" e "Gestor de Mudanças" das telas: seguem os 4 perfis da spec até decisão (ADR-027).

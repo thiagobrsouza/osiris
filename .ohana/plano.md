@@ -1,7 +1,7 @@
 # Plano técnico: Osiris
 
 > Fase 2 do `PROMPT-INICIAL.md`. Base: specs aprovadas em 2026-12-10 e ADR-001 a ADR-031.
-> Status: **aguardando aprovação do responsável**.
+> Status: **aprovado pelo responsável em 2026-12-10**.
 
 ## 1. Arquitetura
 
