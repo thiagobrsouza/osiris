@@ -394,7 +394,7 @@ Versões estáveis consultadas no npm em 2026-12-10; ficam fixadas no `package-l
 
 | Pacote | Versão | Motivo |
 |---|---|---|
-| Node.js | 24 LTS (`.nvmrc`) | runtime; LTS ativa instalada nas máquinas de dev |
+| Node.js | 26 LTS (26.15.x, `.nvmrc`) | runtime; LTS ativa mais recente (a máquina de dev tem 24.22, precisa atualizar) |
 | TypeScript | 6.0.x | tipagem; a 7.x ainda não é suportada pelo typescript-eslint (peer `<6.1`) |
 | @nestjs/core, common, platform-express | 12.x | framework da API (ADR-001) |
 | @nestjs/swagger | 12.x | OpenAPI gerado do código |
@@ -420,7 +420,7 @@ Versões estáveis consultadas no npm em 2026-12-10; ficam fixadas no `package-l
 | supertest | 7.x | testes HTTP |
 | @testing-library/react | atual | testes de componentes críticos |
 | eslint, typescript-eslint, prettier | 10.x, 8.x, 3.x | lint e formatação |
-| Imagens Docker | postgres:18-alpine, node:24-alpine, caddy:2-alpine, axllent/mailpit | banco, runtime, proxy, e-mail de dev |
+| Imagens Docker | postgres:18-alpine, node:26-alpine, caddy:2-alpine, axllent/mailpit | banco, runtime, proxy, e-mail de dev |
 
 Trocas em relação aos ADRs: **zod no lugar de class-validator** na API, para ter um só validador nos dois apps (ADR-032). Versões "atuais" são confirmadas no `npm install` da Fundação e o lockfile é commitado.
 
@@ -447,7 +447,7 @@ Trocas em relação aos ADRs: **zod no lugar de class-validator** na API, para t
 | Respostas por e-mail (IMAP) | chamados duplicados, e-mail ignorado | dedupe por `Message-ID`, remetente precisa ser o requisitante, remoção do texto citado; adapter falso nos testes; sem IMAP, recurso fica desligado |
 | Jobs rodando em duplicidade | cobranças duplicadas | advisory lock + marcação de etapa (`automationStage`, `EXPIRY_NOTICE`) |
 | Saldo de licença em concorrência | saldo negativo | transação com `SELECT ... FOR UPDATE` |
-| Versões muito novas (Nest 12, Next 16, Prisma 7, TS 6) | incompatibilidades | versões fixadas no lockfile; evitar RCs; TS 6 por compatibilidade do lint |
+| Versões muito novas (Node 26, Nest 12, Next 16, Prisma 7, TS 6) | incompatibilidades | versões fixadas no lockfile; evitar RCs; TS 6 por compatibilidade do lint |
 | Fim de linha CRLF no Windows | scripts `.sh` quebrados no contêiner | `.gitattributes` com LF (exceto `.ps1`/`.cmd`) |
 | Perda da `ENCRYPTION_KEY` | MFA e senhas SMTP/IMAP inutilizáveis | documentar no README; guardar fora do servidor; sem backup do banco (decisão do responsável), avisar no README |
 | Telas do Stitch usam CDN (Tailwind, Material Symbols, Google Fonts) | dependência externa e CSP | reimplementar com Tailwind local, lucide e fontes via `next/font` (servidas localmente) |
