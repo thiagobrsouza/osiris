@@ -5,3 +5,12 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Informe a senha.').max(256),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
+
+export const inviteTokenSchema = z.object({ token: z.string().min(10).max(200) });
+export type InviteTokenInput = z.infer<typeof inviteTokenSchema>;
+
+export const acceptInviteSchema = z.object({
+  token: z.string().min(10).max(200),
+  password: z.string().min(1, 'Informe a senha.').max(256),
+});
+export type AcceptInviteInput = z.infer<typeof acceptInviteSchema>;

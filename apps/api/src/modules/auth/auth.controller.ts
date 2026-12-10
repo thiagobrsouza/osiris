@@ -9,8 +9,17 @@ import { permissionsFor, type Permission } from '../../common/auth/permissions';
 import { clearSessionCookies, setSessionCookies } from '../../common/auth/cookies';
 import { ZodPipe } from '../../common/http/zod-pipe';
 import { AUTH_THROTTLE } from '../../common/http/throttle';
+import { InviteService } from '../users/invite.service';
 import { AuthService } from './auth.service';
-import { loginSchema, type LoginInput } from './auth.schemas';
+import { SessionService, toAuthUser } from './session.service';
+import {
+  acceptInviteSchema,
+  inviteTokenSchema,
+  loginSchema,
+  type AcceptInviteInput,
+  type InviteTokenInput,
+  type LoginInput,
+} from './auth.schemas';
 
 export function requestInfo(req: Request) {
   return { ip: req.ip, userAgent: req.get('user-agent') };
@@ -22,6 +31,8 @@ export function requestInfo(req: Request) {
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
+    private readonly invites: InviteService,
+    private readonly sessions: SessionService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -55,5 +66,28 @@ export class AuthController {
   @Get('me')
   me(@CurrentAuth() auth: AuthContext): { user: AuthUser; permissions: Permission[] } {
     return { user: auth.user, permissions: permissionsFor(auth.user.role) };
+  }
+
+  /** H03: a tela de ativação consulta o link antes de mostrar o formulário. */
+  @Public()
+  @Post('invite/check')
+  @HttpCode(200)
+  checkInvite(@Body(new ZodPipe(inviteTokenSchema)) body: InviteTokenInput) {
+    return this.invites.check(body.token);
+  }
+
+  /** H03: define a senha, ativa a conta e já entra no sistema. */
+  @Public()
+  @Post('invite/accept')
+  @HttpCode(200)
+  async acceptInvite(
+    @Body(new ZodPipe(acceptInviteSchema)) body: AcceptInviteInput,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ user: AuthUser }> {
+    const user = await this.invites.accept(body.token, body.password, req.ip);
+    const session = await this.sessions.create(user.id, { mfaPending: false, ...requestInfo(req) });
+    setSessionCookies(res, session.token, this.config);
+    return { user: toAuthUser(user) };
   }
 }
