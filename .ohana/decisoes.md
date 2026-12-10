@@ -287,3 +287,11 @@
   - Chamado pode ter um ativo vinculado (opcional, do mesmo cliente).
 - **Alternativas consideradas:** marcos fixos 30/7/1 do ADR-018.
 - **Consequências:** sem preço nem contrato (fora de escopo), mesmo com o texto "Contrato anual" aparecendo nas telas.
+
+### ADR-032: Validação com zod na API e no web
+- **Data:** 2026-12-10
+- **Status:** Proposta (junto com o plano técnico)
+- **Contexto:** o plano usa zod para validar o `.env` e os formulários do web; o padrão do NestJS é class-validator.
+- **Decisão:** zod (4.x) também nos DTOs da API, via `nestjs-zod` (gera o OpenAPI a partir dos esquemas).
+- **Alternativas consideradas:** class-validator + class-transformer: dois validadores diferentes no projeto.
+- **Consequências:** um só jeito de validar; esquemas podem ser compartilhados no futuro, se surgir necessidade.

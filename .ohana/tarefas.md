@@ -7,7 +7,8 @@
 - [x] Fase 0: leitura e diagnóstico (ADR-001 a ADR-025 em `decisoes.md`)
 - [x] Fase 1: especificação refinada (histórias H01–H31 e matriz de permissões em `02-funcionalidades.md`; mapa de telas em `03-design.md`)
 - [x] Aprovação da especificação (2026-12-10); ajustes pelas telas de `docs/design/` nos ADR-026 a ADR-031
-- [ ] Fase 2: plano técnico (`.ohana/plano.md`)
+- [x] Fase 2: plano técnico (`.ohana/plano.md`)
+- [!] Aprovação do plano técnico: aguardando o responsável
 - [ ] Fase 3: tarefas
 - [ ] Fase 4: execução
 - [ ] Fase 5: entrega
