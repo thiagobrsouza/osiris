@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { APP_CONFIG, ConfigModule, type AppConfig } from './config/config.module';
@@ -67,6 +68,7 @@ export const LOG_REDACT_PATHS = [
         { name: 'default', ttl: THROTTLE_TTL_MS, limit: config.RATE_LIMIT_PER_MINUTE },
       ],
     }),
+    ScheduleModule.forRoot(),
     PrismaModule,
     SettingsModule,
     AuthCommonModule,
