@@ -1,0 +1,196 @@
+{
+  "kit": "ohana",
+  "versao": 1,
+  "criado": "2026-12-09T00:09:40.470Z",
+  "atualizado": "2026-12-10T15:59:41.604Z",
+  "respostas": {
+    "objetivo": {
+      "nome": "Osiris",
+      "frase": "Sistema web para controle de chamados, inventário de ativos e licenças, além de base de conhecimentos",
+      "tipo": "Aplicação web (frontend + backend)",
+      "problema": "Substituição de um sistema de chamados pago e muito caro. Hoje também o sistema de inventários é separado, complexo e falho. A integração com outros sistemas também é um problema, além de interfaces desatualizadas e antigas. A base de conhecimento também é um problema.",
+      "publico": "Analistas que atuam no NOC e usuários que abrem chamados no sistema e gostam de acompanhar seus atendimentos.",
+      "objetivos": "Integrar com sistemas de monitoramento como Zabbix\nControlar ativos e associar a licenças e usuários\nTer múltiplas empresas cadastradas com múltiplos usuários\nPossibilitar o uso de API para integrar com outros sistemas como PABX\nTer uma base de conhecimento para diversos assuntos\nTer informações opcionais dos clientes, porém importantes\nPossibilidade de GMUD para mudanças programadas\nControlar período de entrada, vencimento e arquivamento de ativos e licenças\nNotificação por e-mail para vencimentos\nFechamento automático de tickets conforme programado dentro do sistema\nPossuir um controle de configurações e ajustes no sistema\nNíveis de permissionamento bem definidos\nDupla autenticação",
+      "metricas": "Redução de custos financeiros e operacionais. Integração com sistemas de monitoramento como Zabbix para abertura automática de chamados. Controle de inventário de ativos e licenças.",
+      "fora": "Controle de contratos\nPreços de ativos",
+      "fase": "Produto (qualidade de produção desde o início)",
+      "prazo": "4 semanas aproximadamente. Servidores internos para hospedagem"
+    },
+    "funcionalidades": {
+      "dados_exemplo": "Sim",
+      "perfis": "Administrador: pode fazer tudo no sistema\nGerente: faz tudo que o analista faz com a possibilidade de excluir demais coisas. Pode configurar partes do sistema, mas não gerencia parte de usuários, não pode ver logs e nem modificar padrões de segurança do sistema.\nAnalista: pode atuar no tratamento de chamados, gmud, kbs, ativos, licenças, clientes (pode excluir apenas chamados e gmuds). Ele pode estar associado a um ou todos os clientes.\nRequisitante: pode abrir chamados no sistema. Enxerga apenas os seus chamados, interage apenas com os seus chamados.",
+      "mvp": "Como analista, posso modificar o chamado conforme eu quiser e direcionar para outro analista caso necessário.\nComo requisitante, posso abrir chamados, consultar meus chamados, fechar e reabrir meus chamados em até 7 dias. Além disso, recebo as respostas, cobranças e posso responder os meus chamados por e-mail.\nAo adicionar um requisitante ou analista, um invite é enviado por e-mail para ativação da conta conforme cadastrado no sistema.\nUsuários do sistema podem ou não usar mfa, isso para os analistas.\nManter logs de atividades por 7 dias apenas.",
+      "desejaveis": "Integrar com Zabbix. Caso uma trigger aconteça no Zabbix, uma notificação vai direto para o cliente (zabbix -> cliente), lhe dando as opções de reconhecer ou se ele quiser, abrir um botão para abertura automática de um chamado nesse sistema (cliente -> Osiris).\nTer um painel de plantão de analistas. O plantão é definido pelo gerente ou administrador. Cada analista é inserido dentro de uma janela de plantão. Essas definições são feitas para plantões fora do horário comercial que ocorre entre 19h e 7h, além de fins de semana.\nTer possibilidade de emissão de relatórios de chamados. Exemplo: x chamados por cliente, top 10 solicitações etc\nPossibilidade de importar dados via csv ou xlsx",
+      "futuras": "Possibilidade de usar a API para ser consultada pelo sistema de PABX, para que possamos ligar para o cliente de forma automática.",
+      "fluxos": "Analista cadastra cliente -> cliente tem contatos como requisitantes -> requisitante recebe e-mail para cadastro no sistema por e-mail -> requisitante é ativo no sistema\nAnalista cadastra fabricante -> fabricante possui modelos -> modelos possuem ativos ou licenças no sistema. Ativos podem ou não ser associados a licenças (reduzir da quantidade de forma automática)\nTickets abertos mudam de status conforme passam os dias sem atuação, tanto por parte do analista quanto por parte do requisitante. Fecham automaticamente em 7 dias sem interação.",
+      "regras": "Os tickets podem ter seus fluxos alterados dentro das configurações de sistema conforme o administrador decidir.\nPrecisa constar no chamado o período total de tempo de resolução do chamado.\nPreciso ter acesso a API para poder integrar com outros sistemas. Definir a melhor opção aqui, se gerar token, usuário leitura ou outro."
+    },
+    "design": {
+      "densidade": "Usar a do modelo",
+      "cantos": "Usar os do modelo",
+      "icones": "Deixar o agente propor",
+      "acessibilidade": "WCAG 2.2 nível AA (recomendado)",
+      "situacao": "Tenho protótipo/telas prontas (Figma, Stitch, imagens)",
+      "links": "docs/design/"
+    },
+    "identidade": {
+      "logo_caminho": "assets/brand/logo.svg",
+      "logo": "Não, vou gerar com o prompt do kit",
+      "personalidade": [
+        "Moderna"
+      ],
+      "logo_estilo": "Símbolo + nome",
+      "logo_ideias": "Logo simples, algo que imite um pouco a base do deus egipcio Osíris. Como o setro ou aquele objeto que usam na cabeça. Ou até mesmo o famoso olho egípcio. Tem que ser algo minimalista e não complexo, nem grande.",
+      "cor_primaria": "#0e4e41",
+      "cor_secundaria": "#49d0a7",
+      "fonte": "Deixe o prompt decidir",
+      "tom": "Profissional e direto (você)"
+    },
+    "stack": {
+      "mobile": "Não há app mobile",
+      "versoes": "Usar a versão LTS/estável mais recente de cada tecnologia",
+      "repo_estrutura": "Deixar o agente propor",
+      "arquitetura": "Frontend e backend separados",
+      "backend_lang": "TypeScript (Node.js)",
+      "backend_fw": "Express puro ou NestJS, o que recomendar",
+      "frontend": "Next.js",
+      "pacotes": "npm, yarn, pnpm"
+    },
+    "dados": {
+      "migracoes": "Sim (recomendado)",
+      "cache": "Não precisa agora",
+      "fila": "Não precisa agora",
+      "arquivos": "Não há uploads",
+      "banco": "PostgreSQL",
+      "orm": "Prisma",
+      "entidades": "Cliente: nome, cnpj, logradouro, notas\nRequisitante: nome, email, telefone, status\nTipo: nome, notas\nFabricante: nome, notas\nModelo: nome, fabricante, tipo, notas\nAtivo: nome, cliente, modelo, data_entrada, data_expiração, notas\nLicença: nome, número de série, quantidade, modleo, data_entrada, data_expiração, notas\nChamados: solicitante, assunto, urgência, notas, analista\nUsuários: nome, e-mail, senha, perfil, status",
+      "volume": "Até 5 mil registros no primeiro ano (simultaneamente são pouquissimos)",
+      "backup": "Não preciso de backup"
+    },
+    "integracoes": {
+      "api": "REST com documentação OpenAPI",
+      "email": "SMTP próprio",
+      "auth": [
+        "E-mail e senha"
+      ],
+      "autorizacao": "Por perfil / papel (RBAC)",
+      "permissoes": "Administrador: pode fazer tudo no sistema\nGerente: faz tudo que o analista faz com a possibilidade de excluir demais coisas. Pode configurar partes do sistema, mas não gerencia parte de usuários, não pode ver logs e nem modificar padrões de segurança do sistema.\nAnalista: pode atuar no tratamento de chamados, gmud, kbs, ativos, licenças, clientes (pode excluir apenas chamados e gmuds). Ele pode estar associado a um ou todos os clientes.\nRequisitante: pode abrir chamados no sistema. Enxerga apenas os seus chamados, interage apenas com os seus chamados.",
+      "multitenant": "Sim, dados separados por empresa",
+      "externas": "Por enquanto não, mas em breve tentarei integrar com 3CX e Zabbix"
+    },
+    "rnf": {
+      "desempenho": "Até 500 ms para 95% das requisições comuns",
+      "observabilidade": [
+        "Logs estruturados (JSON)",
+        "Health check (/health)"
+      ],
+      "idiomas": [
+        "Português (Brasil)"
+      ],
+      "regional": "America/Sao_Paulo, BRL, datas dd/mm/aaaa",
+      "navegadores": "Últimas 2 versões de Chrome, Edge, Firefox e Safari",
+      "offline": "Não",
+      "usuarios": "10 a 15 sempre",
+      "disponibilidade": "Sem requisito (uso interno)"
+    },
+    "seguranca": {
+      "controles": [
+        "Limite de tentativas / rate limiting",
+        "Análise de dependências vulneráveis",
+        "Autenticação em dois fatores (2FA)",
+        "Criptografia de dados sensíveis no banco",
+        "Cabeçalhos de segurança (CSP, HSTS)"
+      ],
+      "segredos": "Deixar o agente propor",
+      "sensiveis": [
+        "Dados pessoais comuns (nome, e-mail, telefone)"
+      ],
+      "lgpd": [
+        "Excluir/anonimizar dados do titular"
+      ]
+    },
+    "testes": {
+      "tipos": [
+        "Unitários",
+        "Integração (com banco real em container)"
+      ],
+      "cobertura": "80%",
+      "qualidade": [
+        "Linter",
+        "Formatador automático",
+        "Checagem de tipos"
+      ],
+      "abordagem": "Testes só nas partes críticas"
+    },
+    "docker": {
+      "compose": "Sim",
+      "devcontainer": "Não",
+      "ambientes": [
+        "Desenvolvimento (local)",
+        "Produção"
+      ],
+      "docker": "Sim, para desenvolvimento e produção",
+      "so": [
+        "Windows",
+        "Linux"
+      ],
+      "proxy": "DNS OK, certificados iremos usar dois métodos: lets encrypt e simular também com cloudflare (não decidido ainda se vamos usar)"
+    },
+    "git": {
+      "branch": "main",
+      "fluxo": "Commits direto na branch principal (projeto solo)",
+      "commits": "Conventional Commits (feat:, fix:, docs:...)",
+      "modo": "Repositório novo, criado do zero nesta pasta",
+      "host": "GitHub",
+      "url": "https://github.com/thiagobrsouza/osiris.git",
+      "agente_commit": "Sim, um commit ao fim de cada tarefa concluída",
+      "agente_push": "Sim, nas branches de funcionalidade"
+    },
+    "cicd": {
+      "etapas": [
+        "Lint e formatação",
+        "Testes",
+        "Build"
+      ],
+      "versao": "SemVer (1.2.3) + CHANGELOG",
+      "plataforma": "Nenhuma por enquanto",
+      "destino": "Servidor próprio / VPS com Docker"
+    },
+    "convencoes": {
+      "padrao": "Camadas (controller, service, repository)",
+      "estilo": "Padrão oficial da comunidade de cada linguagem, aplicado pelo formatador",
+      "documentacao": [
+        "README com como rodar",
+        "Registro de decisões (ADR)",
+        "Documentação da API"
+      ],
+      "idioma_codigo": "Inglês",
+      "idioma_docs": "Português",
+      "extras": "Toda lógica de negócio na camada service. Minimizar a camada controller."
+    },
+    "cli": {
+      "formato": "Scripts run.sh + run.ps1 (sem dependências, funciona em qualquer sistema)",
+      "nome": "run",
+      "comandos": [
+        "setup",
+        "start",
+        "dev",
+        "test",
+        "lint",
+        "build",
+        "help"
+      ],
+      "personalizados": "Importar clientes e requisitantes por csv ou xslx"
+    },
+    "agente": {
+      "agentes": [
+        "Claude Code"
+      ],
+      "autonomia": "Equilibrado: eu aprovo especificação e plano, depois ele executa fase a fase",
+      "idioma": "Português (Brasil)",
+      "perguntas": "Assumir o mais razoável, registrar e seguir; só parar se for bloqueante",
+      "regras": "Mostrar um pequeno resumo de no máximo 5 linhas do mudou em cada fase. Ajustes não mencionados aqui, questionar e solicitação aprovação.",
+      "nunca": "Instalar dependências pagas, expor dados críticos como senhas ou tokens."
+    }
+  }
+}
