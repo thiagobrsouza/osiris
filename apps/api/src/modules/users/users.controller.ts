@@ -1,10 +1,14 @@
 import {
+  Body,
   Controller,
+  Get,
   HttpCode,
   NotFoundException,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
+  Query,
   Req,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -18,9 +22,19 @@ import {
 import { CurrentAuth } from '../../common/auth/decorators';
 import { RequirePermission } from '../../common/auth/permission.guard';
 import { can } from '../../common/auth/permissions';
+import { ZodPipe } from '../../common/http/zod-pipe';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MfaService } from '../auth/mfa.service';
 import { InviteService } from '../auth/invite.service';
+import {
+  createUserSchema,
+  listUsersSchema,
+  updateUserSchema,
+  type CreateUserInput,
+  type ListUsersInput,
+  type UpdateUserInput,
+} from './users.schemas';
+import { UsersService } from './users.service';
 
 @ApiTags('users')
 @Controller('v1/users')
@@ -30,7 +44,49 @@ export class UsersController {
     private readonly invites: InviteService,
     private readonly scopes: ClientScopeService,
     private readonly mfa: MfaService,
+    private readonly users: UsersService,
   ) {}
+
+  /** H05: lista de usuários internos com totais e filtros (só admin). */
+  @Get()
+  @RequirePermission('users:manage')
+  list(@Query(new ZodPipe(listUsersSchema)) filter: ListUsersInput) {
+    return this.users.list(filter);
+  }
+
+  /** Clientes que podem ser associados no formulário. */
+  @Get('client-options')
+  @RequirePermission('users:manage')
+  clientOptions() {
+    return this.users.clientOptions();
+  }
+
+  @Get(':id')
+  @RequirePermission('users:manage')
+  get(@Param('id', new ParseUUIDPipe()) id: string) {
+    return this.users.get(id);
+  }
+
+  @Post()
+  @RequirePermission('users:manage')
+  create(
+    @Body(new ZodPipe(createUserSchema)) body: CreateUserInput,
+    @CurrentAuth() auth: AuthContext,
+    @Req() req: Request,
+  ) {
+    return this.users.create(body, auth.user.id, req.ip);
+  }
+
+  @Patch(':id')
+  @RequirePermission('users:manage')
+  update(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body(new ZodPipe(updateUserSchema)) body: UpdateUserInput,
+    @CurrentAuth() auth: AuthContext,
+    @Req() req: Request,
+  ) {
+    return this.users.update(id, body, auth.user.id, req.ip);
+  }
 
   /**
    * H03: reenviar convite (o link anterior deixa de valer).

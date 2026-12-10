@@ -37,7 +37,9 @@ export async function createUser(prisma: PrismaClient, options: UserOptions = {}
   });
 }
 
-export async function createClient(prisma: PrismaClient, name = `Cliente ${++counter}`) {
+export async function createClient(prisma: PrismaClient, name?: string) {
+  counter += 1;
+  name ??= `Cliente ${counter}`;
   const base = String(10_000_000 + counter).padStart(8, '0');
   return prisma.client.create({ data: { name, cnpj: withCnpjCheckDigits(`${base}0001`) } });
 }
