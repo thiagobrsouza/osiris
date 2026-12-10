@@ -4,6 +4,7 @@ name: osiris
 services:
   db:
     image: postgres:18-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-osiris}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
@@ -42,6 +43,7 @@ services:
   # Captura os e-mails enviados em desenvolvimento: http://localhost:8025
   mailpit:
     image: axllent/mailpit:v1
+    restart: unless-stopped
     ports:
       - '127.0.0.1:1025:1025'
       - '127.0.0.1:8025:8025'

@@ -11,7 +11,9 @@ RUN npm ci --workspace @osiris/api --include-workspace-root
 FROM deps AS build
 COPY tsconfig.base.json ./
 COPY apps/api apps/api
-RUN npm run db:generate -w @osiris/api && npm run build -w @osiris/api
+# prisma generate não conecta no banco, mas o prisma.config exige a variável: valor fictício só para o build.
+RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npm run db:generate -w @osiris/api \
+  && npm run build -w @osiris/api
 
 FROM node:26-alpine AS prod-deps
 WORKDIR /app
