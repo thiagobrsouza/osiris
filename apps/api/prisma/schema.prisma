@@ -22,3 +22,177 @@ model Setting {
 
   @@map("settings")
 }
+
+// ---------------------------------------------------------------------------
+// Acesso e contas (Fase 3). ADR-004 a ADR-007, ADR-011, ADR-016.
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  MANAGER
+  ANALYST
+  REQUESTER
+}
+
+/// PENDING = convidado, ainda sem senha (H03).
+enum UserStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+  ANONYMIZED
+}
+
+enum UserTokenType {
+  INVITE
+  PASSWORD_RESET
+}
+
+enum ActorType {
+  USER
+  API_TOKEN
+  SYSTEM
+}
+
+/// Cliente do NOC ("empresa", ADR-003). CRUD completo na Fase 4.
+model Client {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  name       String
+  cnpj       String    @unique
+  address    String?
+  notes      String?
+  /// Lista de pares { key, value } (ADR-019).
+  extraInfo  Json      @default("[]") @map("extra_info")
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  requesters User[]       @relation("ClientRequesters")
+  analysts   UserClient[]
+
+  @@map("clients")
+}
+
+/// Usuários internos e requisitantes na mesma tabela (ADR-004).
+model User {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  name         String
+  /// Sempre em minúsculas. Nulo após anonimização (LGPD).
+  email        String?    @unique
+  phone        String?
+  passwordHash String?    @map("password_hash")
+  role         Role
+  status       UserStatus @default(PENDING)
+  /// Só requisitante.
+  clientId     String?    @map("client_id") @db.Uuid
+  /// Analista/gerente vê todos os clientes.
+  allClients   Boolean    @default(false) @map("all_clients")
+  /// Segredo TOTP criptografado (AES-256-GCM). Existe antes de mfaEnabled durante a configuração.
+  mfaSecretEnc Bytes?     @map("mfa_secret_enc")
+  mfaEnabled   Boolean    @default(false) @map("mfa_enabled")
+  /// Obrigado a configurar MFA no próximo acesso (H04).
+  mfaRequired  Boolean    @default(false) @map("mfa_required")
+  failedLogins Int        @default(0) @map("failed_logins")
+  lockedUntil  DateTime?  @map("locked_until") @db.Timestamptz(3)
+  lastLoginAt  DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  /// Quem cadastrou (pode reenviar o convite).
+  createdById  String?    @map("created_by_id") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  client           Client?           @relation("ClientRequesters", fields: [clientId], references: [id])
+  createdBy        User?             @relation("UserCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  created          User[]            @relation("UserCreatedBy")
+  clients          UserClient[]
+  sessions         Session[]
+  tokens           UserToken[]
+  mfaRecoveryCodes MfaRecoveryCode[]
+
+  @@index([role, status])
+  @@index([clientId])
+  @@map("users")
+}
+
+/// Clientes visíveis para um analista/gerente (quando allClients = false).
+model UserClient {
+  userId   String @map("user_id") @db.Uuid
+  clientId String @map("client_id") @db.Uuid
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@id([userId, clientId])
+  @@index([clientId])
+  @@map("user_clients")
+}
+
+/// Sessão opaca: o cookie leva o token, o banco guarda só o hash (ADR-006).
+model Session {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  tokenHash   String   @unique @map("token_hash")
+  /// Senha conferida, falta o código MFA.
+  mfaPending  Boolean  @default(false) @map("mfa_pending")
+  mfaAttempts Int      @default(0) @map("mfa_attempts")
+  ip          String?
+  userAgent   String?  @map("user_agent")
+  lastSeenAt  DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  /// Limite absoluto (o de inatividade vem da configuração de segurança).
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Convite (link) e recuperação de senha (código de 6 dígitos). Guardado só como hash.
+model UserToken {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  type      UserTokenType
+  tokenHash String        @unique @map("token_hash")
+  attempts  Int           @default(0)
+  expiresAt DateTime      @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime?     @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("user_tokens")
+}
+
+model MfaRecoveryCode {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  codeHash  String    @map("code_hash")
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("mfa_recovery_codes")
+}
+
+/// Registro de atividades, apagado após 7 dias (ADR-011). Sem senhas, tokens ou dados pessoais.
+model AuditLog {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  /// Usuário ou token de API (sem FK: o registro sobrevive ao ator).
+  actorId   String?   @map("actor_id") @db.Uuid
+  actorType ActorType @map("actor_type")
+  action    String
+  entity    String?
+  entityId  String?   @map("entity_id")
+  ip        String?
+  summary   Json?
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}

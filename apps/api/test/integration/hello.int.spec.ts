@@ -5,7 +5,7 @@ import { seed } from '../../prisma/seed';
 import { WELCOME_SETTING_KEY } from '../../src/modules/system/system.constants';
 import type { PrismaClient } from '../../src/generated/prisma/client';
 import { createTestApp } from '../helpers/create-test-app';
-import { createTestPrisma } from '../helpers/database';
+import { createTestPrisma, resetDatabase } from '../helpers/database';
 
 describe('Olá mundo de ponta a ponta (API → banco)', () => {
   let app: INestApplication;
@@ -17,7 +17,7 @@ describe('Olá mundo de ponta a ponta (API → banco)', () => {
   });
 
   beforeEach(async () => {
-    await prisma.setting.deleteMany();
+    await resetDatabase(prisma);
   });
 
   afterAll(async () => {
@@ -26,7 +26,7 @@ describe('Olá mundo de ponta a ponta (API → banco)', () => {
   });
 
   it('GET /api/v1/hello devolve a mensagem gravada pelo seed', async () => {
-    await seed(prisma);
+    await seed(prisma, { sampleData: false });
     const response = await request(app.getHttpServer()).get('/api/v1/hello').expect(200);
     expect(response.body).toEqual({
       message: 'Osiris conectado ao banco de dados.',
@@ -35,8 +35,8 @@ describe('Olá mundo de ponta a ponta (API → banco)', () => {
   });
 
   it('seed é idempotente', async () => {
-    await seed(prisma);
-    await seed(prisma);
+    await seed(prisma, { sampleData: false });
+    await seed(prisma, { sampleData: false });
     expect(await prisma.setting.count({ where: { key: WELCOME_SETTING_KEY } })).toBe(1);
   });
 

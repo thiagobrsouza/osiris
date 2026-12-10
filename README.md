@@ -30,6 +30,20 @@ Depois do `dev`:
 | Saúde da API | http://localhost:3001/health e `/health/ready` |
 | E-mails enviados (Mailpit) | http://localhost:8025 |
 
+### Usuários de exemplo
+
+O `run setup` cria dados fictícios (só fora de produção). Todos usam a mesma senha, gerada no `.env` em `SEED_USER_PASSWORD`.
+
+| E-mail | Perfil | Clientes |
+|---|---|---|
+| admin@osiris.test | Administrador | todos |
+| gerente@osiris.test | Gerente | todos |
+| mariana@osiris.test | Analista | todos |
+| rafael@osiris.test | Analista | Clínica Vida Plena |
+| beatriz@vidaplena.test | Requisitante | Clínica Vida Plena |
+| carlos@horizonte.test | Requisitante | Construtora Horizonte |
+| daniela@aurora.test | Requisitante (convite pendente) | Escola Aurora |
+
 ## Comandos da CLI (`run`)
 
 `run.sh` (Linux/macOS/Git Bash) e `run.ps1` (Windows) têm o mesmo comportamento; `run.cmd` é um atalho para o `run.ps1`. Sem argumentos, a CLI mostra a ajuda. Qualquer falha encerra com código de saída diferente de zero.
@@ -59,7 +73,7 @@ Detalhes no [plano técnico](.ohana/plano.md).
 
 ## Variáveis de ambiente
 
-Todas estão documentadas em [`.env.example`](.env.example). O `run setup` cria o `.env` e gera `ENCRYPTION_KEY` e `SESSION_SECRET`. O `.env` nunca vai para o git.
+Todas estão documentadas em [`.env.example`](.env.example). O `run setup` cria o `.env` e gera `ENCRYPTION_KEY`, `SESSION_SECRET` e `SEED_USER_PASSWORD`; se o `.env` já existe, só acrescenta as variáveis novas. O `.env` nunca vai para o git.
 
 | Variável | Uso |
 |---|---|
@@ -69,6 +83,7 @@ Todas estão documentadas em [`.env.example`](.env.example). O `run setup` cria 
 | `TEST_DATABASE_URL` | Banco descartável dos testes |
 | `ENCRYPTION_KEY` | Chave AES-256 (base64) para segredos TOTP e senhas SMTP/IMAP. **Guarde uma cópia fora do servidor: perdê-la invalida esses dados.** |
 | `SESSION_SECRET` | Assinatura dos tokens CSRF |
+| `SEED_USER_PASSWORD` | Senha dos usuários de exemplo (só desenvolvimento) |
 | `SMTP_*` | Envio de e-mails (em dev, Mailpit) |
 | `IMAP_*` | Leitura das respostas aos chamados (vazio = desativado) |
 | `DOMAIN`, `ACME_EMAIL` | Produção: domínio e e-mail do Let's Encrypt |
