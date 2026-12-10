@@ -75,30 +75,32 @@ model Client {
 
 /// Usuários internos e requisitantes na mesma tabela (ADR-004).
 model User {
-  id           String     @id @default(uuid(7)) @db.Uuid
-  name         String
+  id              String     @id @default(uuid(7)) @db.Uuid
+  name            String
   /// Sempre em minúsculas. Nulo após anonimização (LGPD).
-  email        String?    @unique
-  phone        String?
-  passwordHash String?    @map("password_hash")
-  role         Role
-  status       UserStatus @default(PENDING)
+  email           String?    @unique
+  phone           String?
+  passwordHash    String?    @map("password_hash")
+  role            Role
+  status          UserStatus @default(PENDING)
   /// Só requisitante.
-  clientId     String?    @map("client_id") @db.Uuid
+  clientId        String?    @map("client_id") @db.Uuid
   /// Analista/gerente vê todos os clientes.
-  allClients   Boolean    @default(false) @map("all_clients")
+  allClients      Boolean    @default(false) @map("all_clients")
   /// Segredo TOTP criptografado (AES-256-GCM). Existe antes de mfaEnabled durante a configuração.
-  mfaSecretEnc Bytes?     @map("mfa_secret_enc")
-  mfaEnabled   Boolean    @default(false) @map("mfa_enabled")
+  mfaSecretEnc    Bytes?     @map("mfa_secret_enc")
+  mfaEnabled      Boolean    @default(false) @map("mfa_enabled")
   /// Obrigado a configurar MFA no próximo acesso (H04).
-  mfaRequired  Boolean    @default(false) @map("mfa_required")
-  failedLogins Int        @default(0) @map("failed_logins")
-  lockedUntil  DateTime?  @map("locked_until") @db.Timestamptz(3)
-  lastLoginAt  DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  mfaRequired     Boolean    @default(false) @map("mfa_required")
+  /// Último passo de tempo TOTP aceito: impede reutilizar o mesmo código.
+  mfaLastTimeStep Int?       @map("mfa_last_time_step")
+  failedLogins    Int        @default(0) @map("failed_logins")
+  lockedUntil     DateTime?  @map("locked_until") @db.Timestamptz(3)
+  lastLoginAt     DateTime?  @map("last_login_at") @db.Timestamptz(3)
   /// Quem cadastrou (pode reenviar o convite).
-  createdById  String?    @map("created_by_id") @db.Uuid
-  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdById     String?    @map("created_by_id") @db.Uuid
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   client           Client?           @relation("ClientRequesters", fields: [clientId], references: [id])
   createdBy        User?             @relation("UserCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)

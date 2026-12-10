@@ -62,3 +62,10 @@ export function safeEqual(a: string, b: string): boolean {
   const right = Buffer.from(b);
   return left.length === right.length && timingSafeEqual(left, right);
 }
+
+/** Código de recuperação legível: "abcd-efgh-jkmn" (alfabeto sem 0/o/1/l/i, ~59 bits). */
+export function randomBytesCode(): string {
+  const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const chars = Array.from({ length: 12 }, () => alphabet[randomInt(0, alphabet.length)]!);
+  return `${chars.slice(0, 4).join('')}-${chars.slice(4, 8).join('')}-${chars.slice(8).join('')}`;
+}

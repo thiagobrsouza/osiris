@@ -19,7 +19,8 @@ import { CurrentAuth } from '../../common/auth/decorators';
 import { RequirePermission } from '../../common/auth/permission.guard';
 import { can } from '../../common/auth/permissions';
 import { PrismaService } from '../../prisma/prisma.service';
-import { InviteService } from './invite.service';
+import { MfaService } from '../auth/mfa.service';
+import { InviteService } from '../auth/invite.service';
 
 @ApiTags('users')
 @Controller('v1/users')
@@ -28,6 +29,7 @@ export class UsersController {
     private readonly prisma: PrismaService,
     private readonly invites: InviteService,
     private readonly scopes: ClientScopeService,
+    private readonly mfa: MfaService,
   ) {}
 
   /**
@@ -51,5 +53,21 @@ export class UsersController {
       throw notFound; // gerente/analista não enxergam usuários internos
     }
     await this.invites.send(user, auth.user.id, req.ip);
+  }
+
+  /** H04: admin redefine o MFA de um usuário interno (auditado; sessões do usuário encerradas). */
+  @Post(':id/mfa/reset')
+  @HttpCode(204)
+  @RequirePermission('users:manage')
+  async resetMfa(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentAuth() auth: AuthContext,
+    @Req() req: Request,
+  ): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user || user.role === 'REQUESTER') {
+      throw new NotFoundException({ code: 'NOT_FOUND', message: NOT_FOUND_MESSAGE });
+    }
+    await this.mfa.resetByAdmin(user.id, auth.user.id, req.ip);
   }
 }

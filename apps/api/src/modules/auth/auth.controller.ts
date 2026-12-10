@@ -9,13 +9,16 @@ import { permissionsFor, type Permission } from '../../common/auth/permissions';
 import { clearSessionCookies, setSessionCookies } from '../../common/auth/cookies';
 import { ZodPipe } from '../../common/http/zod-pipe';
 import { AUTH_THROTTLE } from '../../common/http/throttle';
-import { InviteService } from '../users/invite.service';
+import { InviteService } from './invite.service';
 import { AuthService } from './auth.service';
+import { MfaService } from './mfa.service';
 import { PasswordResetService } from './password-reset.service';
 import { SessionService, toAuthUser } from './session.service';
 import {
   acceptInviteSchema,
   forgotPasswordSchema,
+  mfaVerifySchema,
+  type MfaVerifyInput,
   resetPasswordSchema,
   type ForgotPasswordInput,
   type ResetPasswordInput,
@@ -39,6 +42,7 @@ export class AuthController {
     private readonly invites: InviteService,
     private readonly sessions: SessionService,
     private readonly passwordReset: PasswordResetService,
+    private readonly mfa: MfaService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -120,5 +124,26 @@ export class AuthController {
     @Req() req: Request,
   ): Promise<void> {
     await this.passwordReset.reset(body.email, body.code, body.newPassword, req.ip);
+  }
+
+  /** H04: segunda etapa do login (código do app ou de recuperação). */
+  @AllowMfaPending()
+  @Post('mfa/verify')
+  @HttpCode(200)
+  async verifyMfa(
+    @CurrentAuth() auth: AuthContext,
+    @Body(new ZodPipe(mfaVerifySchema)) body: MfaVerifyInput,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ user: AuthUser }> {
+    try {
+      return { user: await this.mfa.verifyLogin(auth.session.id, auth.user.id, body, req.ip) };
+    } catch (error) {
+      // Tentativa cancelada: limpa os cookies junto com a sessão revogada.
+      if ((error as { response?: { code?: string } }).response?.code === 'MFA_ATTEMPTS_EXCEEDED') {
+        clearSessionCookies(res, this.config);
+      }
+      throw error;
+    }
   }
 }
