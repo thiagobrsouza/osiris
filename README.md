@@ -2,23 +2,113 @@
 
 Sistema web para controle de chamados, inventário de ativos e licenças, GMUDs e base de conhecimento, voltado a equipes de NOC que atendem vários clientes.
 
-> Em construção. Especificação em `.ohana/specs/`, plano em `.ohana/plano.md` e andamento em `.ohana/tarefas.md`.
+> Em construção. Especificação em `.ohana/specs/`, plano técnico em `.ohana/plano.md` e andamento em `.ohana/tarefas.md`.
 
 ## Pré-requisitos
 
-- Node.js 26 LTS (veja `.nvmrc`)
-- Docker Engine com Docker Compose v2+ (no Windows, pode ser dentro do WSL: a CLI usa `wsl docker` automaticamente)
+- **Node.js 26 LTS** (veja `.nvmrc`)
+- **Docker Engine** com Docker Compose v2 ou superior. No Windows, pode ser o Docker dentro do WSL: a CLI detecta e usa `wsl docker` automaticamente (veja [Docker no WSL](#docker-no-wsl)).
 
 ## Começando
-
-```bash
-./run.sh setup     # Linux/macOS
-./run.sh dev
-```
 
 ```powershell
 .\run.ps1 setup    # Windows (ou: run setup)
 .\run.ps1 dev
 ```
 
-A documentação completa dos comandos fica neste README ao fim da Fundação.
+```bash
+./run.sh setup     # Linux/macOS/Git Bash
+./run.sh dev
+```
+
+Depois do `dev`:
+
+| O quê | Endereço |
+|---|---|
+| Aplicação web | http://localhost:3000 |
+| API (OpenAPI, só em desenvolvimento) | http://localhost:3001/api/docs |
+| Saúde da API | http://localhost:3001/health e `/health/ready` |
+| E-mails enviados (Mailpit) | http://localhost:8025 |
+
+## Comandos da CLI (`run`)
+
+`run.sh` (Linux/macOS/Git Bash) e `run.ps1` (Windows) têm o mesmo comportamento; `run.cmd` é um atalho para o `run.ps1`. Sem argumentos, a CLI mostra a ajuda. Qualquer falha encerra com código de saída diferente de zero.
+
+| Comando | O que faz |
+|---|---|
+| `setup` | Verifica Node e Docker, cria o `.env` (com segredos gerados), instala dependências (`npm ci`), sobe banco e Mailpit, aplica migrações e dados de exemplo. |
+| `dev` | Sobe banco e Mailpit no Docker, aplica migrações e roda API e web com recarga automática. |
+| `start` | Constrói as imagens e sobe tudo em contêineres, como em produção (local). |
+| `test` | Roda **todas** as verificações: lint, formatação, tipos, `npm audit`, testes unitários e de integração (PostgreSQL real no contêiner `db-test`) e cobertura mínima de 80%. |
+| `lint` | Linter, checagem de formatação e checagem de tipos. |
+| `build` | Build da API e do web e imagens Docker. |
+| `help` | Lista os comandos. |
+
+## Estrutura
+
+```
+apps/api      API NestJS (controller → service → repository), Prisma, testes
+apps/web      Next.js (App Router), tokens de design, textos em src/messages/pt-BR.ts
+assets/brand  Logo (provisório)
+docker/       Configuração do Caddy (produção)
+docs/design   Telas de referência e design system
+scripts/      Utilitários da CLI
+```
+
+Detalhes no [plano técnico](.ohana/plano.md).
+
+## Variáveis de ambiente
+
+Todas estão documentadas em [`.env.example`](.env.example). O `run setup` cria o `.env` e gera `ENCRYPTION_KEY` e `SESSION_SECRET`. O `.env` nunca vai para o git.
+
+| Variável | Uso |
+|---|---|
+| `APP_URL` | URL pública (links nos e-mails) |
+| `API_PORT`, `WEB_PORT`, `API_INTERNAL_URL` | Portas locais e destino do `/api` no servidor do Next |
+| `POSTGRES_*`, `DATABASE_URL` | Banco de desenvolvimento |
+| `TEST_DATABASE_URL` | Banco descartável dos testes |
+| `ENCRYPTION_KEY` | Chave AES-256 (base64) para segredos TOTP e senhas SMTP/IMAP. **Guarde uma cópia fora do servidor: perdê-la invalida esses dados.** |
+| `SESSION_SECRET` | Assinatura dos tokens CSRF |
+| `SMTP_*` | Envio de e-mails (em dev, Mailpit) |
+| `IMAP_*` | Leitura das respostas aos chamados (vazio = desativado) |
+| `DOMAIN`, `ACME_EMAIL` | Produção: domínio e e-mail do Let's Encrypt |
+
+A API não sobe se faltar ou estiver inválida alguma variável obrigatória, e mostra a lista do que corrigir.
+
+## Testes
+
+```powershell
+.\run.ps1 test
+```
+
+Os testes de integração usam o contêiner `db-test` (PostgreSQL em memória, porta 5433), que o `run test` sobe e remove. Para rodar à mão:
+
+```bash
+docker compose --profile test up -d --wait db-test
+npm run test:coverage -w @osiris/api
+```
+
+## Docker no WSL
+
+Sem Docker no Windows, a CLI usa o Docker do WSL. Como o WSL desliga quando fica ocioso (derrubando os contêineres), a CLI mantém uma sessão do WSL aberta enquanto `dev` e `test` rodam. Para usar `start` (contêineres em segundo plano) sem que eles parem, desative o desligamento por ociosidade no arquivo `%UserProfile%\.wslconfig`:
+
+```ini
+[wsl2]
+vmIdleTimeout=-1
+```
+
+Depois rode `wsl --shutdown` uma vez para aplicar. Se os contêineres ainda pararem, mantenha um terminal do WSL aberto enquanto usa a aplicação.
+
+## Produção
+
+No servidor (com Docker), copie o repositório, crie o `.env` com valores próprios (incluindo `DOMAIN` e `ACME_EMAIL`) e rode:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env up -d --build
+```
+
+O Caddy emite o certificado HTTPS (Let's Encrypt) e direciona `/api` para a API e o resto para o web. As migrações são aplicadas na subida da API.
+
+## Licença
+
+Uso interno.

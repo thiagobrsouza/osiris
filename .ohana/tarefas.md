@@ -21,7 +21,7 @@
 - [x] **T005** Web Next.js: página inicial que chama `/api/v1/hello` (rewrite `/api` em dev) e mostra o dado do banco; tokens base em `tokens.css`; textos em `messages/pt-BR.ts`; logo placeholder em `assets/brand/logo.svg` · — · T004 · tela → API → banco funcionando; teste de componente. ✔ Next 16 com rewrite /api, tokens iniciais, mensagens pt-BR, logo provisório; página mostra o dado do banco (verificado com API e web rodando); 4 testes.
 - [x] **T006** Vitest + cobertura (≥ 80%, falha abaixo) nos dois apps; `npm audit --audit-level=high` · — · T003–T005 · `npm test` roda unitários + integração e falha se a cobertura cair. ✔ Vitest 5 com projetos unit e integration na API, jsdom no web; limite de 80% verificado (falha com 0%); `npm audit` zerado.
 - [x] **T007** Docker: Dockerfiles multi-stage não-root com healthcheck (api, web); `docker-compose.yml` (db, db-test, mailpit, api, web); `docker-compose.prod.yml` (db, api, web, caddy) + `Caddyfile` · — · T005 · `docker compose up` sobe tudo e o olá mundo funciona nos contêineres. ✔ Imagens multi-stage (usuário node, healthcheck); compose dev com perfis `test` e `app`; prod com Caddy. Verificado: api+web+db em contêineres, olá mundo OK, OpenAPI oculto em produção.
-- [~] **T008** CLI `run.sh`, `run.ps1`, `run.cmd`: setup, start, dev, test, lint, build, help (Windows usa `wsl docker` quando necessário) · — · T006, T007 · todos os comandos rodam no PowerShell; `help` padrão; código de saída ≠ 0 em falha; README documenta.
+- [x] **T008** CLI `run.sh`, `run.ps1`, `run.cmd`: setup, start, dev, test, lint, build, help (Windows usa `wsl docker` quando necessário) · — · T006, T007 · todos os comandos rodam no PowerShell; `help` padrão; código de saída ≠ 0 em falha; README documenta. ✔ run.sh, run.ps1 (UTF-8 BOM, PowerShell 5.1) e run.cmd; detecção de Docker nativo ou WSL com sessão mantida; verificados no PowerShell: help, setup do zero, dev, test (25 testes, cobertura > 90%), lint (código 1 com erro), comando inválido (código 2); run.sh test no Git Bash.
 
 ## Fase 2: Design system e shell
 
@@ -106,3 +106,9 @@
 
 1. SLA aparece nas telas, mas não está na spec: fica de fora até decisão (ADR-027).
 2. Perfis "Analista N1/N2" e "Gestor de Mudanças" das telas: seguem os 4 perfis da spec até decisão (ADR-027).
+
+## Notas da Fase 1 (Fundação)
+
+- Docker no WSL: o WSL desliga quando ocioso; a CLI mantém uma sessão aberta durante `dev` e `test`. Para `start`, ver README ("Docker no WSL").
+- npm 11: scripts de instalação liberados só para prisma, @prisma/engines, @swc/core e esbuild (`allowScripts`); telemetria @scarf/scarf negada.
+- Overrides em `package.json`: `effect` ^3.22.6 e `minimatch` ^11.0.12 (vulnerabilidades em dependências do Prisma e do Nest CLI).
