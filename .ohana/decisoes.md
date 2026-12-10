@@ -295,3 +295,18 @@
 - **Decisão:** zod (4.x) também nos DTOs da API, via `nestjs-zod` (gera o OpenAPI a partir dos esquemas).
 - **Alternativas consideradas:** class-validator + class-transformer: dois validadores diferentes no projeto.
 - **Consequências:** um só jeito de validar; esquemas podem ser compartilhados no futuro, se surgir necessidade.
+
+### ADR-033: Ajustes da Fase 3 (acesso e contas) e primeiro administrador
+- **Data:** 2026-12-10
+- **Status:** Aceita (aprovação do responsável ao fim da Fase 3)
+- **Contexto:** durante a Fase 3 surgiram pontos não detalhados nas specs.
+- **Decisão:**
+  - MFA obrigatório pelo admin não pode ser desativado pelo próprio usuário.
+  - Perfil: `PATCH /me` (nome, telefone) e `POST /me/password` (senha atual + nova; encerra as outras sessões).
+  - Tabela de clientes criada já na Fase 3; `GET /users/client-options` lista os clientes ativos para associar a usuários internos.
+  - Senha dos usuários de exemplo vem de `SEED_USER_PASSWORD` (`.env`); o `setup` completa variáveis que faltarem sem alterar as existentes.
+  - Usuário Pendente só vira Ativo ao aceitar o convite; o admin pode alternar entre Ativo, Inativo e Arquivado depois disso.
+  - Primeiro administrador em produção: comando `run admin:create <nome> <e-mail>`, que cria o usuário Pendente e envia o convite (T055). A senha nunca passa por argumento nem por variável.
+- **Alternativas consideradas:** admin inicial por variáveis de ambiente com senha (expõe a senha no ambiente).
+- **Consequências:** produção depende do SMTP configurado para o primeiro acesso.
+

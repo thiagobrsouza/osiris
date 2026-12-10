@@ -40,6 +40,7 @@ Crie `run.sh` (Linux/macOS, com permissão de execução) e `run.ps1` (Windows/P
 | `lint` | Roda o linter e a checagem de tipos. |
 | `build` | Gera os artefatos de produção (e a imagem Docker, se houver). |
 | `help` | Lista todos os comandos com uma descrição curta (também é o padrão sem argumentos). |
+| `admin:create <nome> <e-mail>` | Cadastra o primeiro administrador (ou outro) e envia o convite por e-mail para ele definir a senha; nunca recebe senha por argumento (ADR-033). |
 | `import <clientes\|requisitantes> <arquivo>` | Importa clientes e requisitantes de CSV/XLSX (adicionado na fase de desejáveis, ADR-022). |
 
 Regras da CLI:

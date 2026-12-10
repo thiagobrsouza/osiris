@@ -88,6 +88,7 @@
 - [ ] **T045** Configurações de segurança (política de senha, sessão, bloqueio) API + tela · H20 · T013 · testes de H20 (segurança).
 - [ ] **T046** Tokens de API (criar, escopos, clientes, expiração, revogar) + tela · H21 · T014 · testes de H21.
 - [ ] **T047** Tela de auditoria (filtros) · H19 · T019 · teste de acesso só admin.
+- [ ] **T055** Comando `run admin:create <nome> <e-mail>`: cria admin Pendente e envia o convite (primeiro acesso em produção) · H03, H05 · T021 · teste do script e README (ADR-033).
 - [ ] **T048** OpenAPI completo e revisado; em produção só para admin autenticado · H21 · T046 · documento gerado sem rotas faltando.
 
 ## Fase 11: Entrega (PROMPT-INICIAL, Fase 5)
