@@ -60,7 +60,7 @@
 - **Data:** 2026-12-10
 - **Status:** Aceita (aprovação da especificação, 2026-12-10)
 - **Contexto:** login por e-mail e senha, 2FA, rate limiting, poucos usuários simultâneos.
-- **Decisão:** sessão opaca guardada no PostgreSQL (hash do token), cookie `httpOnly; Secure; SameSite=Lax`, expiração por inatividade configurável (padrão 8 h); proteção CSRF por token de duplo envio; senhas com Argon2id; bloqueio temporário após 5 tentativas falhas (configurável); rate limiting global e reforçado em `/auth/*`. Inclui "Esqueci minha senha" por e-mail (link de uso único, 1 h), indispensável para um produto em produção.
+- **Decisão:** sessão opaca guardada no PostgreSQL (hash do token), cookie `httpOnly; Secure; SameSite=Lax`, expiração por inatividade configurável (padrão 8 h); proteção CSRF por token de duplo envio; senhas com Argon2id; bloqueio temporário após 5 tentativas falhas (configurável); rate limiting global e reforçado em `/auth/*`. Inclui "Esqueci minha senha" por e-mail com código de 6 dígitos, uso único, válido por 15 min e invalidado após 5 erros (conforme H02; ajuste registrado na T017), indispensável para um produto em produção.
 - **Alternativas consideradas:** JWT com refresh token: revogação mais difícil, sem ganho para 15 usuários.
 - **Consequências:** logout e revogação imediatos; frontend e API no mesmo domínio (ver ADR-013).
 

@@ -11,9 +11,14 @@ import { ZodPipe } from '../../common/http/zod-pipe';
 import { AUTH_THROTTLE } from '../../common/http/throttle';
 import { InviteService } from '../users/invite.service';
 import { AuthService } from './auth.service';
+import { PasswordResetService } from './password-reset.service';
 import { SessionService, toAuthUser } from './session.service';
 import {
   acceptInviteSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  type ForgotPasswordInput,
+  type ResetPasswordInput,
   inviteTokenSchema,
   loginSchema,
   type AcceptInviteInput,
@@ -33,6 +38,7 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly invites: InviteService,
     private readonly sessions: SessionService,
+    private readonly passwordReset: PasswordResetService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -89,5 +95,30 @@ export class AuthController {
     const session = await this.sessions.create(user.id, { mfaPending: false, ...requestInfo(req) });
     setSessionCookies(res, session.token, this.config);
     return { user: toAuthUser(user) };
+  }
+
+  /** H02: sempre 202, exista ou não o e-mail. */
+  @Public()
+  @Post('password/forgot')
+  @HttpCode(202)
+  async forgotPassword(
+    @Body(new ZodPipe(forgotPasswordSchema)) body: ForgotPasswordInput,
+    @Req() req: Request,
+  ): Promise<{ message: string }> {
+    await this.passwordReset.request(body.email, req.ip);
+    return {
+      message: 'Se o e-mail estiver cadastrado, você vai receber um código para redefinir a senha.',
+    };
+  }
+
+  /** H02: código + nova senha; revoga todas as sessões. */
+  @Public()
+  @Post('password/reset')
+  @HttpCode(204)
+  async resetPassword(
+    @Body(new ZodPipe(resetPasswordSchema)) body: ResetPasswordInput,
+    @Req() req: Request,
+  ): Promise<void> {
+    await this.passwordReset.reset(body.email, body.code, body.newPassword, req.ip);
   }
 }
