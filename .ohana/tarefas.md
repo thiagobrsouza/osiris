@@ -52,8 +52,8 @@
 ## Fase 5: Chamados
 
 - [x] **T026** Modelo `TicketStatus`, `Ticket`, `TicketEvent` + sequência `INC-`; status padrão no seed · H09 · T022 · migração. ✔ Tabelas ticket_statuses, tickets (INC-n por sequência, versão, período em aberto e soma do tempo de resolução) e ticket_events (resposta, nota, mudança; canal; dedupe IMAP); 6 status padrão do ADR-029 e configuração ticketFlow (reabertura 7 d) no seed; 2 chamados de exemplo; cliente/requisitante com chamados não podem ser excluídos.
-- [~] **T027** API de chamados do requisitante: abrir, listar só os próprios, detalhe sem notas internas, responder, fechar, reabrir em 7 dias · H09–H12 · T026 · testes de H09–H12 e isolamento entre requisitantes.
-- [ ] **T028** API de chamados do analista: fila filtrada por clientes, abrir em nome de requisitante, editar com controle de versão, atribuir, resposta/nota, excluir, ativo vinculado · H14, H15 · T026 · testes de H14–H15.
+- [x] **T027** API de chamados do requisitante: abrir, listar só os próprios, detalhe sem notas internas, responder, fechar, reabrir em 7 dias · H09–H12 · T026 · testes de H09–H12 e isolamento entre requisitantes. ✔ /v1/portal/tickets (só requisitante): abrir (Baixa/Média/Alta), listar só os próprios com filtro por situação, busca por assunto/protocolo e totais; detalhe só com respostas públicas; responder (Aguardando retorno/Resolvido → Em atendimento); fechar (congela o tempo); reabrir com motivo em até 7 dias (configurável), senão 422; 404 para chamados de outros; 4 testes.
+- [~] **T028** API de chamados do analista: fila filtrada por clientes, abrir em nome de requisitante, editar com controle de versão, atribuir, resposta/nota, excluir, ativo vinculado · H14, H15 · T026 · testes de H14–H15.
 - [ ] **T029** Tempo de resolução (soma de períodos com reaberturas) · H16 · T027 · testes de H16.
 - [ ] **T030** Notificações por e-mail do chamado (abertura, resposta, atribuição, status) com `[INC-n]` · H13, H15 · T015, T027 · testes com Mailer em memória.
 - [ ] **T031** Telas: fila e detalhe do analista, novo chamado · H14–H16 · T011, T028 · conforme `chamados_analistas_os_ris`.
