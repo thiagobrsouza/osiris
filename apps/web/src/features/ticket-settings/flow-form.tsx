@@ -126,7 +126,9 @@ export function FlowForm({
         <section className={stage} aria-label={t.startTitle}>
           <h3 className="text-title-md font-headline text-on-surface">{t.startTitle}</h3>
           <p className="text-body-sm text-on-surface-variant">{t.startDescription}</p>
-          <TicketStatusBadge status={{ name: `Aberto (${t.fixed})`, category: 'OPEN' }} />
+          <div className="self-start">
+            <TicketStatusBadge status={{ name: `Aberto (${t.fixed})`, category: 'OPEN' }} />
+          </div>
         </section>
         {arrow}
         <section className={stage} aria-label={t.firstTitle}>
