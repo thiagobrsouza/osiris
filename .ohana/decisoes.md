@@ -355,3 +355,15 @@
   - Requisitante aprovador de GMUD não pode ser excluído (orientação: inativar).
 - **Alternativas consideradas:** campo único "Data de execução" do design (sem fim da janela).
 - **Consequências:** o dashboard mostra GMUDs da semana e as próximas.
+
+
+### ADR-037: Ajustes da Fase 9 (base de conhecimento)
+- **Data:** 2026-12-11
+- **Status:** Aceita (aprovação do responsável ao fim da Fase 9)
+- **Contexto:** detalhes da KB não definidos nas specs.
+- **Decisão:**
+  - Markdown exibido com `react-markdown` + `remark-gfm` (MIT): HTML bruto descartado, links só http(s)/mailto/âncoras, imagens viram texto `[descrição]` (sem upload na spec). A API guarda e devolve o Markdown original.
+  - Busca: extensão `unaccent` + `tsvector` em português (título > categoria/tags > conteúdo) mantido por trigger, índice GIN; cada palavra vale como prefixo e todas são exigidas; ordem por relevância.
+  - Categoria em texto livre com sugestões das existentes; tags em minúsculas, sem repetição, até 10.
+- **Alternativas consideradas:** cadastro de categorias; sanitizar HTML no servidor (a spec pede exibição sanitizada).
+- **Consequências:** novas migrações devem manter a função `osiris_unaccent` e o trigger `kb_articles_search_trigger`.
