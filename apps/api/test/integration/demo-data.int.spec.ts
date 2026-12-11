@@ -79,7 +79,10 @@ describe('T049: dados de demonstração', () => {
     expect(dashboard.tickets.periodTotal).toBeGreaterThanOrEqual(10);
     expect(dashboard.expiringLicenses.length).toBeGreaterThan(0);
     expect((await admin.get('/api/v1/changes').expect(200)).body.total).toBe(4);
-    expect((await admin.get('/api/v1/kb?q=senha').expect(200)).body.total).toBeGreaterThan(0);
+    const kb = (await admin.get('/api/v1/kb?search=senha').expect(200)).body;
+    expect(kb.items.map((a: { title: string }) => a.title)).toEqual([
+      'Como redefinir a senha do Microsoft 365',
+    ]);
 
     // Rafael só atende a Clínica Vida Plena.
     const rafael = (await login(app, 'rafael@osiris.test')).agent;

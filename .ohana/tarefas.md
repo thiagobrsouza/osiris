@@ -94,7 +94,7 @@
 ## Fase 11: Entrega (PROMPT-INICIAL, Fase 5)
 
 - [x] **T049** Dados de exemplo completos para demonstração · — · todas · `run setup` + `run dev` mostram o sistema populado. ✔ Seed de demonstração (prisma/demo-data.ts): catálogo, 13 ativos e 5 licenças com vencimentos próximos/vencidos, 3 requisitantes extras, 10 chamados em todos os status com histórico e tempo de resolução, 4 GMUDs e 5 artigos; idempotente por área e só fora de produção. README atualizado. 2 testes de integração (contagens, idempotência, coerência entre clientes, telas populadas e escopo do analista).
-- [ ] **T050** Verificação final: todos os comandos da CLI, Docker do zero, README completo, critérios de aceite marcados em `02-funcionalidades.md`, relatório final · todas · T049 · relatório entregue.
+- [x] **T050** Verificação final: todos os comandos da CLI, Docker do zero, README completo, critérios de aceite marcados em `02-funcionalidades.md`, relatório final · todas · T049 · relatório entregue. ✔ Verificação final: help, setup, dev, start, lint, test, build e admin:create rodados; Docker do zero em projeto isolado (banco novo, migrações, dados de demonstração, contêineres saudáveis, login real de admin com telas populadas). Corrigido: setup não completava .env existente. README completo (descrição, variáveis). Resultado marcado em cada história essencial de 02-funcionalidades. Suíte: API 298 (95,59%), web 193 (89,16%), 0 vulnerabilidades.
 
 ## Fase 12: Desejáveis (só após a Fase 11)
 

@@ -2,7 +2,9 @@
 
 Sistema web para controle de chamados, inventário de ativos e licenças, GMUDs e base de conhecimento, voltado a equipes de NOC que atendem vários clientes.
 
-> Em construção. Especificação em `.ohana/specs/`, plano técnico em `.ohana/plano.md` e andamento em `.ohana/tarefas.md`.
+Funcionalidades: chamados (portal do requisitante, fila do analista, e-mail de ida e volta, automação por inatividade e tempo de resolução), clientes e requisitantes, inventário de ativos e licenças com alertas de vencimento, GMUD com aprovação, base de conhecimento, auditoria de 7 dias, MFA, LGPD (anonimização) e API com tokens.
+
+> Especificação em `.ohana/specs/`, decisões em `.ohana/decisoes.md`, plano técnico em `.ohana/plano.md` e andamento em `.ohana/tarefas.md`.
 
 ## Pré-requisitos
 
@@ -83,13 +85,16 @@ Todas estão documentadas em [`.env.example`](.env.example). O `run setup` cria 
 
 | Variável | Uso |
 |---|---|
+| `NODE_ENV`, `TZ`, `LOG_LEVEL` | Ambiente (`development`/`production`), fuso (padrão `America/Sao_Paulo`) e nível dos logs |
 | `APP_URL` | URL pública (links nos e-mails) |
 | `API_PORT`, `WEB_PORT`, `API_INTERNAL_URL` | Portas locais e destino do `/api` no servidor do Next |
 | `POSTGRES_*`, `DATABASE_URL` | Banco de desenvolvimento |
 | `TEST_DATABASE_URL` | Banco descartável dos testes |
 | `ENCRYPTION_KEY` | Chave AES-256 (base64) para segredos TOTP e senhas SMTP/IMAP. **Guarde uma cópia fora do servidor: perdê-la invalida esses dados.** |
 | `SESSION_SECRET` | Assinatura dos tokens CSRF |
+| `RATE_LIMIT_PER_MINUTE`, `AUTH_RATE_LIMIT_PER_MINUTE` | Limite de requisições por IP por minuto (geral e nas rotas de login/recuperação) |
 | `SEED_USER_PASSWORD` | Senha dos usuários de exemplo (só desenvolvimento) |
+| `MAIL_TRANSPORT` | `smtp` envia de verdade; `memory` só nos testes automatizados |
 | `SMTP_*` | Envio de e-mails (em dev, Mailpit). Pode ser substituído na tela Configurações › Definições de alerta (senha guardada criptografada) |
 | `IMAP_*` | Caixa dedicada às respostas dos chamados, lida a cada 1 min: e-mails com `[INC-n]` no assunto vindos do requisitante entram no histórico (vazio = recebimento desativado; o envio continua). Também configurável na tela Definições de alerta |
 | `DOMAIN`, `ACME_EMAIL` | Produção: domínio e e-mail do Let's Encrypt |
