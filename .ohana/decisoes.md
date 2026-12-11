@@ -340,3 +340,18 @@
   - Testes web: tempo limite de 15 s e espera de 3 s nos `findBy*` (fluxos longos com cobertura e API em paralelo).
 - **Alternativas consideradas:** rosca no gráfico (cor seria a única identidade das fatias); um aviso por item e destinatário (muitos e-mails).
 - **Consequências:** a Fase 8 alimenta o card de GMUD do dashboard.
+
+
+### ADR-036: Ajustes da Fase 8 (GMUD)
+- **Data:** 2026-12-11
+- **Status:** Aceita (aprovação do responsável ao fim da Fase 8)
+- **Contexto:** pontos não detalhados nas specs e no design durante a GMUD.
+- **Decisão:**
+  - Janela de execução com início e fim (H27 pede início < fim); detalhe em página própria.
+  - Edição só em Planejada ou Aguardando aprovação; cliente e aprovador não mudam na edição (novo aprovador via "Solicitar aprovação").
+  - Recusa mantém a exigência de aprovação (nova solicitação ou "Registrar aprovação").
+  - Link de aprovação: token de uso único (só o hash no banco), válido até o fim da janela; perde a validade ao responder, cancelar ou executar. Aprovação pelo portal ou pelo link; respostas simultâneas não se sobrepõem.
+  - O requisitante vê resumo e descrição, não os chamados relacionados nem o histórico interno.
+  - Requisitante aprovador de GMUD não pode ser excluído (orientação: inativar).
+- **Alternativas consideradas:** campo único "Data de execução" do design (sem fim da janela).
+- **Consequências:** o dashboard mostra GMUDs da semana e as próximas.

@@ -81,7 +81,7 @@
 
 ## Fase 9: Base de conhecimento
 
-- [ ] **T044** KB: API com busca full-text em português, Markdown sanitizado + telas · H26 · T014 · testes de H26 (busca e sanitização).
+- [~] **T044** KB: API com busca full-text em português, Markdown sanitizado + telas · H26 · T014 · testes de H26 (busca e sanitização).
 
 ## Fase 10: Segurança, integrações e auditoria
 
