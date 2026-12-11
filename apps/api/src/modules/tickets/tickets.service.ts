@@ -52,6 +52,9 @@ export interface Change {
   to: string | null;
 }
 
+/** Ações de token de API ficam sem autor (o token não é uma pessoa). */
+const authorOf = (user: AuthUser) => (user.apiToken ? null : user.id);
+
 /** H14–H15: chamados vistos pelos usuários internos, sempre no escopo de clientes. */
 @Injectable()
 export class TicketsService {
@@ -239,7 +242,7 @@ export class TicketsService {
         await tx.ticketEvent.create({
           data: {
             ticketId: id,
-            authorId: user.id,
+            authorId: authorOf(user),
             type: 'CHANGE',
             changes: changes as unknown as Prisma.InputJsonArray,
           },
@@ -259,7 +262,7 @@ export class TicketsService {
       const created = await tx.ticketEvent.create({
         data: {
           ticketId: id,
-          authorId: user.id,
+          authorId: authorOf(user),
           type: input.type,
           channel: 'WEB',
           body: input.body,

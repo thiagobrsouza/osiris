@@ -28,10 +28,12 @@ import {
   type UpdateLicenseInput,
 } from './licenses.schemas';
 import { LicensesService } from './licenses.service';
+import { TokenScope } from '../../common/auth/api-token-scope';
 
 const uuid = new ParseUUIDPipe();
 
 @ApiTags('licenses')
+@TokenScope('read')
 @Controller('v1/licenses')
 @RequirePermission('inventory:write')
 export class LicensesController {

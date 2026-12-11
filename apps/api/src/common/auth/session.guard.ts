@@ -9,9 +9,11 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { APP_CONFIG, type AppConfig } from '../../config/config.module';
+import { ApiTokensService } from '../../modules/api-tokens/api-tokens.service';
 import { SessionService } from '../../modules/auth/session.service';
 import { safeEqual } from '../security/crypto';
 import { CSRF_HEADER, SESSION_COOKIE, csrfTokenFor } from './cookies';
+import { TOKEN_SCOPE, type ApiTokenScope } from './api-token-scope';
 import { ALLOW_MFA_PENDING, ALLOW_MFA_SETUP, IS_PUBLIC } from './decorators';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -25,6 +27,7 @@ export class SessionGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly sessions: SessionService,
+    private readonly tokens: ApiTokensService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -39,6 +42,10 @@ export class SessionGuard implements CanActivate {
     if (context.getType() !== 'http' || this.flag(IS_PUBLIC, context)) return true;
 
     const req = context.switchToHttp().getRequest<Request>();
+    const authorization = req.get('authorization');
+    if (authorization?.toLowerCase().startsWith('bearer ')) {
+      return this.viaApiToken(req, authorization.slice(7).trim(), context);
+    }
     const token = (req.cookies as Record<string, string> | undefined)?.[SESSION_COOKIE];
     if (!token) {
       throw new UnauthorizedException({
@@ -86,6 +93,39 @@ export class SessionGuard implements CanActivate {
     }
 
     req.auth = check.auth;
+    return true;
+  }
+
+  /** H21: integrações usam `Authorization: Bearer`; sem cookie, logo sem CSRF. */
+  private async viaApiToken(
+    req: Request,
+    raw: string,
+    context: ExecutionContext,
+  ): Promise<boolean> {
+    const user = await this.tokens.authenticate(raw);
+    if (!user?.apiToken) {
+      throw new UnauthorizedException({
+        code: 'TOKEN_INVALID',
+        message: 'Token de API inválido, expirado ou revogado.',
+      });
+    }
+    const scope = this.reflector.getAllAndOverride<ApiTokenScope | undefined>(TOKEN_SCOPE, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (!scope || (scope === 'read' && !SAFE_METHODS.has(req.method))) {
+      throw new ForbiddenException({
+        code: 'TOKEN_FORBIDDEN',
+        message: 'Esta rota não aceita token de API.',
+      });
+    }
+    if (!user.apiToken.scopes.includes(scope)) {
+      throw new ForbiddenException({
+        code: 'TOKEN_SCOPE',
+        message: `O token não tem o escopo "${scope}".`,
+      });
+    }
+    req.auth = { user, session: { id: user.id, mfaPending: false } };
     return true;
   }
 }

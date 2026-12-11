@@ -67,12 +67,13 @@ model Client {
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  requesters User[]       @relation("ClientRequesters")
+  requesters User[]           @relation("ClientRequesters")
   analysts   UserClient[]
   tickets    Ticket[]
   assets     Asset[]
   licenses   License[]
   changes    Change[]
+  apiTokens  ApiTokenClient[]
 
   @@map("clients")
 }
@@ -122,6 +123,7 @@ model User {
   kbEdits          KbArticle[]       @relation("KbEditor")
   ticketEvents     TicketEvent[]
   ownedAssets      Asset[]           @relation("AssetOwner")
+  apiTokens        ApiToken[]        @relation("ApiTokenCreator")
 
   @@index([role, status])
   @@index([clientId])
@@ -581,4 +583,35 @@ model KbArticle {
   @@index([search], type: Gin)
   @@index([category])
   @@map("kb_articles")
+}
+
+/// H21: token de API para integrações (ADR-008). Só o hash é guardado; o valor aparece uma vez.
+model ApiToken {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  name        String           @db.VarChar(80)
+  /// Início do token, para reconhecer qual é sem guardar o valor.
+  prefix      String           @db.VarChar(16)
+  tokenHash   String           @unique @map("token_hash")
+  scopes      String[]
+  allClients  Boolean          @default(false) @map("all_clients")
+  expiresAt   DateTime?        @map("expires_at") @db.Timestamptz(3)
+  revokedAt   DateTime?        @map("revoked_at") @db.Timestamptz(3)
+  lastUsedAt  DateTime?        @map("last_used_at") @db.Timestamptz(3)
+  createdById String?          @map("created_by_id") @db.Uuid
+  createdBy   User?            @relation("ApiTokenCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  clients     ApiTokenClient[]
+
+  @@map("api_tokens")
+}
+
+model ApiTokenClient {
+  tokenId  String   @map("token_id") @db.Uuid
+  clientId String   @map("client_id") @db.Uuid
+  token    ApiToken @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  client   Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@id([tokenId, clientId])
+  @@index([clientId])
+  @@map("api_token_clients")
 }

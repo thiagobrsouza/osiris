@@ -26,10 +26,12 @@ import {
   type UpdateClientInput,
 } from './clients.schemas';
 import { ClientsService } from './clients.service';
+import { TokenScope } from '../../common/auth/api-token-scope';
 
 const uuid = new ParseUUIDPipe();
 
 @ApiTags('clients')
+@TokenScope('read')
 @Controller('v1/clients')
 export class ClientsController {
   constructor(private readonly clients: ClientsService) {}

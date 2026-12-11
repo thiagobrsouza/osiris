@@ -26,10 +26,12 @@ import {
   type UpdateAssetInput,
 } from './assets.schemas';
 import { AssetsService } from './assets.service';
+import { TokenScope } from '../../common/auth/api-token-scope';
 
 const uuid = new ParseUUIDPipe();
 
 @ApiTags('assets')
+@TokenScope('read')
 @Controller('v1/assets')
 @RequirePermission('inventory:write')
 export class AssetsController {

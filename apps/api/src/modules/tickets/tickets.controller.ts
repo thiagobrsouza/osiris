@@ -30,11 +30,13 @@ import {
   type UpdateTicketInput,
 } from './tickets.schemas';
 import { TicketsService } from './tickets.service';
+import { TokenScope } from '../../common/auth/api-token-scope';
 
 const uuid = new ParseUUIDPipe();
 
 /** H14–H15: fila e atendimento (usuários internos). */
 @ApiTags('tickets')
+@TokenScope('read')
 @Controller('v1')
 export class TicketsController {
   constructor(private readonly tickets: TicketsService) {}
@@ -64,6 +66,7 @@ export class TicketsController {
   }
 
   @Post('tickets')
+  @TokenScope('tickets:write')
   @RequirePermission('tickets:manage')
   create(
     @CurrentAuth() auth: AuthContext,
@@ -79,6 +82,7 @@ export class TicketsController {
   }
 
   @Patch('tickets/:id')
+  @TokenScope('tickets:write')
   @RequirePermission('tickets:manage')
   update(
     @CurrentAuth() auth: AuthContext,
@@ -89,6 +93,7 @@ export class TicketsController {
   }
 
   @Post('tickets/:id/events')
+  @TokenScope('tickets:write')
   @RequirePermission('tickets:manage')
   addEvent(
     @CurrentAuth() auth: AuthContext,

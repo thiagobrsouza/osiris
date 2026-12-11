@@ -86,8 +86,8 @@
 ## Fase 10: Segurança, integrações e auditoria
 
 - [x] **T045** Configurações de segurança (política de senha, sessão, bloqueio) API + tela · H20 · T013 · testes de H20 (segurança). ✔ GET/PUT /v1/settings/security (só admin): senha mínima 12–64, inatividade de sessão 5–1440 min, tentativas 3–20 e bloqueio 1–1440 min; vale na hora (login, troca e definição de senha); auditoria lista o que mudou. Tela /settings/security. 2 testes de API (inclui bloqueio e senha mínima nova) + 2 de tela.
-- [~] **T046** Tokens de API (criar, escopos, clientes, expiração, revogar) + tela · H21 · T014 · testes de H21.
-- [ ] **T047** Tela de auditoria (filtros) · H19 · T019 · teste de acesso só admin.
+- [x] **T046** Tokens de API (criar, escopos, clientes, expiração, revogar) + tela · H21 · T014 · testes de H21. ✔ Tokens de API (só admin): nome, escopos read e tickets:write, todos os clientes ou lista, expiração opcional (fim do dia); valor osr_… exibido uma vez, guardado só como hash SHA-256; revogar vale na hora; último uso. Autenticação Authorization: Bearer no guard global (sem CSRF); só rotas marcadas com @TokenScope aceitam token (read = GET de chamados, clientes, ativos e licenças; tickets:write = abrir, editar e comentar chamado, sem autor); escopo de clientes aplicado; 401 inválido/expirado/revogado, 403 fora do escopo. Tela /settings/api-tokens. 2 testes de API + 2 de tela.
+- [~] **T047** Tela de auditoria (filtros) · H19 · T019 · teste de acesso só admin.
 - [ ] **T055** Comando `run admin:create <nome> <e-mail>`: cria admin Pendente e envia o convite (primeiro acesso em produção) · H03, H05 · T021 · teste do script e README (ADR-033).
 - [ ] **T048** OpenAPI completo e revisado; em produção só para admin autenticado · H21 · T046 · documento gerado sem rotas faltando.
 

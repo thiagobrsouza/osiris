@@ -11,6 +11,8 @@ export interface AuthUser {
   allClients: boolean;
   mfaEnabled: boolean;
   mfaRequired: boolean;
+  /** Presente quando a requisição veio de um token de API (H21), não de uma pessoa. */
+  apiToken?: { id: string; scopes: readonly string[]; clientIds: readonly string[] | 'all' };
 }
 
 export interface AuthSession {

@@ -8,6 +8,7 @@ import { AuthCommonModule } from './common/auth/auth-common.module';
 import { PermissionGuard } from './common/auth/permission.guard';
 import { SessionGuard } from './common/auth/session.guard';
 import { THROTTLE_TTL_MS } from './common/http/throttle';
+import { ApiTokensModule } from './modules/api-tokens/api-tokens.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
@@ -100,6 +101,7 @@ export const LOG_REDACT_PATHS = [
     DashboardModule,
     ChangesModule,
     KbModule,
+    ApiTokensModule,
     HealthModule,
     SystemModule,
   ],

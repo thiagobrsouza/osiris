@@ -58,6 +58,10 @@ export class ClientScopeService {
   constructor(private readonly prisma: PrismaService) {}
 
   async forUser(user: AuthUser): Promise<ClientScope> {
+    if (user.apiToken) {
+      const ids = user.apiToken.clientIds;
+      return ids === 'all' ? { kind: 'all' } : { kind: 'clients', clientIds: ids };
+    }
     if (user.role === 'REQUESTER')
       return { kind: 'requester', clientId: user.clientId, userId: user.id };
     if (user.role === 'ADMIN' || user.allClients) return { kind: 'all' };
