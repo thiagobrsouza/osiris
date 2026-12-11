@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { seed } from '../../prisma/seed';
 import type { PrismaClient } from '../../src/generated/prisma/client';
@@ -7,7 +8,7 @@ import { AuditRetentionJob } from '../../src/modules/audit/audit-retention.job';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { createTestApp } from '../helpers/create-test-app';
 import { createTestPrisma, resetDatabase } from '../helpers/database';
-import { createClient, createUser, login } from '../helpers/factories';
+import { createClient, createUser, login, loginAs } from '../helpers/factories';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -89,6 +90,42 @@ describe('H19: logs de atividade', () => {
     await agent.get('/api/v1/audit?pageSize=500').expect(400);
   });
 
+  it('H19: opções dos filtros e uso de token de API com o nome do token', async () => {
+    const { user: admin, agent } = await loginAs(app, prisma, { role: 'ADMIN', name: 'Rita' });
+    const created = (
+      await agent
+        .post('/api/v1/api-tokens')
+        .send({ name: 'Zabbix', scopes: ['read'], allClients: true })
+        .expect(201)
+    ).body;
+    const call = () =>
+      request(app.getHttpServer())
+        .get('/api/v1/tickets?page=1')
+        .set('Authorization', `Bearer ${created.token}`);
+    await call().expect(200);
+    await call().expect(200);
+    // Leituras: no máximo um registro por minuto, sem a query string.
+    const used = await agent.get('/api/v1/audit?action=api_token.used').expect(200);
+    expect(used.body.items).toEqual([
+      expect.objectContaining({
+        actorType: 'API_TOKEN',
+        actorName: 'Token: Zabbix',
+        summary: 'GET /api/v1/tickets',
+      }),
+    ]);
+    expect(JSON.stringify(used.body)).not.toContain(created.token);
+
+    const options = (await agent.get('/api/v1/audit/options').expect(200)).body;
+    expect(options.actors).toEqual([
+      { id: admin.id, name: 'Rita' },
+      { id: created.apiToken.id, name: 'Token: Zabbix' },
+    ]);
+    expect(options.actions).toEqual(
+      expect.arrayContaining(['api_token.created', 'api_token.used', 'auth.login']),
+    );
+    expect(options.entities).toEqual(expect.arrayContaining(['api_token']));
+  });
+
   it('H19: gerente, analista e requisitante recebem 403', async () => {
     const client = await createClient(prisma);
     for (const options of [
@@ -99,6 +136,7 @@ describe('H19: logs de atividade', () => {
       const user = await createUser(prisma, options);
       const { agent } = await login(app, user.email!);
       await agent.get('/api/v1/audit').expect(403);
+      await agent.get('/api/v1/audit/options').expect(403);
     }
   });
 

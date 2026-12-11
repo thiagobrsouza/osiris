@@ -125,6 +125,12 @@ export class SessionGuard implements CanActivate {
         message: `O token não tem o escopo "${scope}".`,
       });
     }
+    await this.tokens.recordUse(
+      user.apiToken.id,
+      req.method,
+      req.originalUrl.split('?')[0] ?? req.path,
+      req.ip,
+    );
     req.auth = { user, session: { id: user.id, mfaPending: false } };
     return true;
   }

@@ -7,6 +7,7 @@ import {
   AuditQueryService,
   auditFilterSchema,
   type AuditFilter,
+  type AuditOptions,
   type AuditItem,
 } from './audit-query.service';
 
@@ -14,6 +15,12 @@ import {
 @Controller('v1/audit')
 export class AuditController {
   constructor(private readonly audit: AuditQueryService) {}
+
+  @Get('options')
+  @RequirePermission('audit:read')
+  options(): Promise<AuditOptions> {
+    return this.audit.options();
+  }
 
   /** H19: só admin (403 para os demais). */
   @Get()

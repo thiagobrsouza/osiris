@@ -172,15 +172,10 @@ export class ApiTokensService {
         allClients: true,
         expiresAt: true,
         revokedAt: true,
-        lastUsedAt: true,
         clients: { select: { clientId: true } },
       },
     });
-    const now = new Date();
-    if (!row || statusOf(row, now) !== 'ACTIVE') return null;
-    if (!row.lastUsedAt || now.getTime() - row.lastUsedAt.getTime() > LAST_USED_RESOLUTION_MS) {
-      await this.prisma.apiToken.update({ where: { id: row.id }, data: { lastUsedAt: now } });
-    }
+    if (!row || statusOf(row, new Date()) !== 'ACTIVE') return null;
     return {
       id: row.id,
       name: `Token de API: ${row.name}`,
@@ -199,5 +194,34 @@ export class ApiTokensService {
         clientIds: row.allClients ? 'all' : row.clients.map((c) => c.clientId),
       },
     };
+  }
+
+  /**
+   * H19: registra o uso do token na auditoria. Alterações sempre; leituras no máximo uma vez
+   * por minuto por token (junto com o "último uso"), para não encher o log com monitoramento.
+   */
+  async recordUse(tokenId: string, method: string, path: string, ip?: string): Promise<void> {
+    const now = new Date();
+    const touched = await this.prisma.apiToken.updateMany({
+      where: {
+        id: tokenId,
+        OR: [
+          { lastUsedAt: null },
+          { lastUsedAt: { lt: new Date(now.getTime() - LAST_USED_RESOLUTION_MS) } },
+        ],
+      },
+      data: { lastUsedAt: now },
+    });
+    const write = !['GET', 'HEAD', 'OPTIONS'].includes(method);
+    if (touched.count === 0 && !write) return;
+    await this.audit.record({
+      actorId: tokenId,
+      actorType: 'API_TOKEN',
+      action: 'api_token.used',
+      entity: 'api_token',
+      entityId: tokenId,
+      summary: `${method} ${path}`,
+      ip,
+    });
   }
 }

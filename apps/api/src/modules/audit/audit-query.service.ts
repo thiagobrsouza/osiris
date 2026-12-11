@@ -29,6 +29,12 @@ export interface AuditItem {
   summary: unknown;
 }
 
+export interface AuditOptions {
+  actors: Array<{ id: string; name: string }>;
+  actions: string[];
+  entities: string[];
+}
+
 @Injectable()
 export class AuditQueryService {
   constructor(private readonly prisma: PrismaService) {}
@@ -50,11 +56,7 @@ export class AuditQueryService {
       this.prisma.auditLog.count({ where }),
     ]);
     const actorIds = [...new Set(rows.map((r) => r.actorId).filter((id): id is string => !!id))];
-    const actors = await this.prisma.user.findMany({
-      where: { id: { in: actorIds } },
-      select: { id: true, name: true },
-    });
-    const names = new Map(actors.map((a) => [a.id, a.name]));
+    const names = await this.actorNames(actorIds);
     return {
       items: rows.map((r) => ({
         id: r.id,
@@ -71,6 +73,52 @@ export class AuditQueryService {
       page: filter.page,
       pageSize: filter.pageSize,
       total,
+    };
+  }
+
+  /** Nomes de quem agiu: pessoas e tokens de API (excluídos aparecem sem nome). */
+  private async actorNames(ids: string[]): Promise<Map<string, string>> {
+    if (ids.length === 0) return new Map();
+    const [users, tokens] = await Promise.all([
+      this.prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
+      this.prisma.apiToken.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, name: true },
+      }),
+    ]);
+    return new Map([
+      ...users.map((u) => [u.id, u.name] as const),
+      ...tokens.map((t) => [t.id, `Token: ${t.name}`] as const),
+    ]);
+  }
+
+  /** Opções dos filtros da tela: só quem, ações e entidades que aparecem no log. */
+  async options(): Promise<AuditOptions> {
+    const [actors, actions, entities] = await Promise.all([
+      this.prisma.auditLog.findMany({
+        where: { actorId: { not: null } },
+        distinct: ['actorId'],
+        select: { actorId: true },
+      }),
+      this.prisma.auditLog.findMany({
+        distinct: ['action'],
+        select: { action: true },
+        orderBy: { action: 'asc' },
+      }),
+      this.prisma.auditLog.findMany({
+        where: { entity: { not: null } },
+        distinct: ['entity'],
+        select: { entity: true },
+        orderBy: { entity: 'asc' },
+      }),
+    ]);
+    const names = await this.actorNames(actors.map((a) => a.actorId!));
+    return {
+      actors: [...names]
+        .map(([id, name]) => ({ id, name }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      actions: actions.map((a) => a.action),
+      entities: entities.map((e) => e.entity!),
     };
   }
 
