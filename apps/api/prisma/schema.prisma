@@ -448,3 +448,27 @@ model AssetLicense {
   @@index([licenseId])
   @@map("asset_licenses")
 }
+
+enum ExpiryItemType {
+  ASSET
+  LICENSE
+}
+
+enum ExpiryMark {
+  FIRST
+  FINAL
+}
+
+/// H25: aviso de vencimento já enviado. Um por item, marco e data de vencimento (renovou = novos avisos).
+model ExpiryNotice {
+  id         String         @id @default(uuid(7)) @db.Uuid
+  itemType   ExpiryItemType @map("item_type")
+  itemId     String         @map("item_id") @db.Uuid
+  mark       ExpiryMark
+  expiryDate DateTime       @map("expiry_date") @db.Date
+  recipients Int
+  sentAt     DateTime       @default(now()) @map("sent_at") @db.Timestamptz(3)
+
+  @@unique([itemType, itemId, mark, expiryDate])
+  @@map("expiry_notices")
+}

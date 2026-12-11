@@ -117,3 +117,65 @@ ${button(input.link, input.linkLabel)}`,
   );
   return { subject, text, html };
 }
+
+export interface ExpiryDigestItem {
+  kind: 'Licença' | 'Garantia';
+  label: string;
+  client: string;
+  /** dd/mm/aaaa */
+  expiryDate: string;
+  daysLeft: number;
+  final: boolean;
+  link: string;
+}
+
+function daysText(days: number): string {
+  if (days === 0) return 'vence hoje';
+  return days === 1 ? 'vence amanhã' : `vence em ${days} dias`;
+}
+
+/** H25: um e-mail por destinatário com a lista do dia (licenças e garantias). */
+export function expiryDigestEmail(input: {
+  name: string | null;
+  items: readonly ExpiryDigestItem[];
+  link: string;
+}): RenderedEmail {
+  const count = input.items.length;
+  const subject =
+    count === 1
+      ? `Vencimento próximo: ${input.items[0]!.kind.toLowerCase()} ${input.items[0]!.label}`
+      : `Vencimentos próximos: ${count} itens`;
+  const greeting = input.name ? `Olá, ${input.name}.` : 'Olá.';
+  const intro =
+    'Estes itens estão perto do vencimento. Renove ou providencie a substituição a tempo.';
+  const line = (i: ExpiryDigestItem) =>
+    `${i.final ? '[Reforço] ' : ''}${i.kind} · ${i.label} · ${i.client} · ${i.expiryDate} (${daysText(i.daysLeft)})`;
+  const text = [
+    greeting,
+    '',
+    intro,
+    '',
+    ...input.items.map((i) => `- ${line(i)}\n  ${i.link}`),
+    '',
+    `Abrir o Osiris: ${input.link}`,
+  ].join('\n');
+  const rows = input.items
+    .map(
+      (i) => `<tr>
+<td style="padding:8px 0;border-bottom:1px solid #eceef0;vertical-align:top">
+<a href="${escapeHtml(i.link)}" style="color:#0e4e41;font-weight:600;text-decoration:none">${escapeHtml(i.label)}</a><br>
+<span style="font-size:12px;color:#3e4947">${escapeHtml(i.kind)} · ${escapeHtml(i.client)}</span></td>
+<td style="padding:8px 0 8px 12px;border-bottom:1px solid #eceef0;text-align:right;vertical-align:top;white-space:nowrap">
+${escapeHtml(i.expiryDate)}<br><span style="font-size:12px;color:${i.final ? '#ba1a1a' : '#7a5900'};font-weight:600">${escapeHtml(daysText(i.daysLeft))}</span></td>
+</tr>`,
+    )
+    .join('\n');
+  const html = layout(
+    subject,
+    `<p>${escapeHtml(greeting)}</p>
+<p>${escapeHtml(intro)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">${rows}</table>
+${button(input.link, 'Abrir o Osiris')}`,
+  );
+  return { subject, text, html };
+}
