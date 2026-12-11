@@ -60,20 +60,18 @@ export async function createAdmin(
         message: `Administrador ${existing.name} já estava pendente: convite reenviado para ${email}.`,
       };
     }
-    const created = await app
-      .get(UsersService)
-      .create(
-        {
-          name: input.name,
-          email,
-          role: 'ADMIN',
-          mfaRequired: false,
-          sendInvite: false,
-          allClients: false,
-          clientIds: [],
-        },
-        null,
-      );
+    const created = await app.get(UsersService).create(
+      {
+        name: input.name,
+        email,
+        role: 'ADMIN',
+        mfaRequired: false,
+        sendInvite: false,
+        allClients: false,
+        clientIds: [],
+      },
+      null,
+    );
     const user = await prisma.user.findUniqueOrThrow({
       where: { id: created.id },
       select: { id: true, name: true, email: true, status: true },

@@ -115,6 +115,17 @@ vmIdleTimeout=-1
 
 Depois rode `wsl --shutdown` uma vez para aplicar. Se os contêineres ainda pararem, mantenha um terminal do WSL aberto enquanto usa a aplicação.
 
+## API e integrações
+
+- Documentação OpenAPI: `/api/docs` (interface) e `/api/docs/openapi.json` (documento). Em desenvolvimento é aberta; em produção só abre para um **administrador** logado.
+- Sistemas externos usam **tokens de API** criados em Configurações › Tokens de API (escopos `read` e `tickets:write`, clientes permitidos e expiração opcional). O token aparece uma única vez; envie no cabeçalho:
+
+```bash
+curl -H "Authorization: Bearer osr_..." https://SEU_DOMINIO/api/v1/tickets
+```
+
+  Cada rota informa na documentação se aceita token (`x-token-scope`). O uso fica registrado na auditoria.
+
 ## Produção
 
 No servidor (com Docker), copie o repositório, crie o `.env` com valores próprios (incluindo `DOMAIN` e `ACME_EMAIL`) e rode:
