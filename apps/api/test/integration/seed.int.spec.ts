@@ -44,12 +44,29 @@ describe('seed', () => {
     });
     expect(pending).toMatchObject({ status: 'PENDING', passwordHash: null, role: 'REQUESTER' });
     expect(pending.clientId).not.toBeNull();
+
+    const statuses = await prisma.ticketStatus.findMany({ orderBy: { position: 'asc' } });
+    expect(statuses.map((s) => [s.name, s.category, s.system])).toEqual([
+      ['Aberto', 'OPEN', true],
+      ['Em atendimento', 'IN_PROGRESS', false],
+      ['Aguardando retorno', 'WAITING_REQUESTER', false],
+      ['Resolvido', 'RESOLVED', false],
+      ['Fechado', 'CLOSED', false],
+      ['Encerrado sem resposta', 'CLOSED', false],
+    ]);
+    expect(await prisma.setting.findUnique({ where: { key: 'ticketFlow' } })).toMatchObject({
+      value: { reopenDays: 7 },
+    });
+    const tickets = await prisma.ticket.findMany({ orderBy: { number: 'asc' } });
+    expect(tickets.map((t) => t.number)).toEqual([1, 2]);
   });
 
   it('sem dados de exemplo (produção) cria só as configurações', async () => {
     await seed(prisma, { sampleData: false });
     expect(await prisma.user.count()).toBe(0);
-    expect(await prisma.setting.count()).toBe(2);
+    expect(await prisma.setting.count()).toBe(3);
+    expect(await prisma.ticketStatus.count()).toBe(6);
+    expect(await prisma.ticket.count()).toBe(0);
   });
 
   it('recusa dados de exemplo sem senha definida', async () => {

@@ -57,8 +57,9 @@ function toView({ _count, extraInfo, ...row }: ClientRow): ClientView {
  * Registros que impedem excluir um cliente (chamados, ativos, licenças...).
  * Cada módulo novo acrescenta sua contagem aqui; com uso, a orientação é arquivar.
  */
-export async function clientUsage(_prisma: PrismaService, _clientId: string): Promise<number> {
-  return 0;
+export async function clientUsage(prisma: PrismaService, clientId: string): Promise<number> {
+  // Ativos e licenças entram na Fase 7.
+  return prisma.ticket.count({ where: { clientId } });
 }
 
 /** H06: clientes, sempre filtrados pelo escopo do usuário (404 fora dele). */

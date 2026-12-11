@@ -69,6 +69,7 @@ model Client {
 
   requesters User[]       @relation("ClientRequesters")
   analysts   UserClient[]
+  tickets    Ticket[]
 
   @@map("clients")
 }
@@ -109,6 +110,9 @@ model User {
   sessions         Session[]
   tokens           UserToken[]
   mfaRecoveryCodes MfaRecoveryCode[]
+  requestedTickets Ticket[]          @relation("TicketRequester")
+  assignedTickets  Ticket[]          @relation("TicketAssignee")
+  ticketEvents     TicketEvent[]
 
   @@index([role, status])
   @@index([clientId])
@@ -197,4 +201,122 @@ model AuditLog {
   @@index([actorId, createdAt])
   @@index([action, createdAt])
   @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------------
+// Chamados (Fase 5). ADR-029 (fluxo), H09–H16.
+// ---------------------------------------------------------------------------
+
+/// Categoria fixa por trás de cada status configurável (ADR-029).
+enum TicketStatusCategory {
+  OPEN
+  IN_PROGRESS
+  WAITING_REQUESTER
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum TicketEventType {
+  /// Resposta pública (requisitante ou analista).
+  REPLY
+  /// Nota interna: nunca vai para o requisitante.
+  NOTE
+  /// Mudança de campos (de → para em `changes`).
+  CHANGE
+  SYSTEM
+  REMINDER
+}
+
+enum TicketChannel {
+  WEB
+  EMAIL
+  API
+  SYSTEM
+}
+
+/// Status com nome/cor configuráveis; "Aberto" é fixo (system).
+model TicketStatus {
+  id        String               @id @default(uuid(7)) @db.Uuid
+  name      String               @unique
+  color     String
+  category  TicketStatusCategory
+  system    Boolean              @default(false)
+  active    Boolean              @default(true)
+  position  Int
+  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tickets Ticket[]
+
+  @@map("ticket_statuses")
+}
+
+model Ticket {
+  id                      String         @id @default(uuid(7)) @db.Uuid
+  /// Protocolo INC-<number> (sequência do banco).
+  number                  Int            @unique @default(autoincrement())
+  clientId                String         @map("client_id") @db.Uuid
+  requesterId             String         @map("requester_id") @db.Uuid
+  assigneeId              String?        @map("assignee_id") @db.Uuid
+  statusId                String         @map("status_id") @db.Uuid
+  /// Ativo vinculado (FK criada com o inventário, Fase 7).
+  assetId                 String?        @map("asset_id") @db.Uuid
+  subject                 String         @db.VarChar(200)
+  description             String
+  priority                TicketPriority @default(MEDIUM)
+  /// Controle de concorrência otimista (H15).
+  version                 Int            @default(1)
+  lastRequesterActivityAt DateTime       @default(now()) @map("last_requester_activity_at") @db.Timestamptz(3)
+  lastActivityAt          DateTime       @default(now()) @map("last_activity_at") @db.Timestamptz(3)
+  /// Etapa da automação por inatividade já aplicada (ADR-029, Fase 6).
+  automationStage         Int            @default(0) @map("automation_stage")
+  resolvedAt              DateTime?      @map("resolved_at") @db.Timestamptz(3)
+  closedAt                DateTime?      @map("closed_at") @db.Timestamptz(3)
+  /// Soma dos períodos já encerrados (H16).
+  resolutionSeconds       Int            @default(0) @map("resolution_seconds")
+  /// Início do período em aberto atual; nulo quando resolvido/fechado.
+  openPeriodStartedAt     DateTime?      @default(now()) @map("open_period_started_at") @db.Timestamptz(3)
+  createdAt               DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  client    Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  requester User          @relation("TicketRequester", fields: [requesterId], references: [id], onDelete: Restrict)
+  assignee  User?         @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  status    TicketStatus  @relation(fields: [statusId], references: [id], onDelete: Restrict)
+  events    TicketEvent[]
+
+  @@index([clientId, lastActivityAt])
+  @@index([requesterId, lastActivityAt])
+  @@index([assigneeId])
+  @@index([statusId])
+  @@map("tickets")
+}
+
+/// Histórico do chamado: respostas, notas, mudanças e eventos do sistema.
+model TicketEvent {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  ticketId       String          @map("ticket_id") @db.Uuid
+  /// Nulo = sistema.
+  authorId       String?         @map("author_id") @db.Uuid
+  type           TicketEventType
+  channel        TicketChannel   @default(WEB)
+  body           String?
+  /// Lista de { field, from, to }.
+  changes        Json?
+  /// Dedupe do recebimento por IMAP (Fase 6).
+  emailMessageId String?         @unique @map("email_message_id")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User?  @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId, createdAt])
+  @@map("ticket_events")
 }

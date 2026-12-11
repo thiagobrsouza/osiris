@@ -63,8 +63,8 @@ function toView({ passwordHash: _hash, clientId, ...row }: Row): RequesterView {
  * Registros que impedem excluir um requisitante (chamados abertos por ele...).
  * Os módulos de chamados acrescentam a contagem aqui; com uso, a orientação é inativar.
  */
-export async function requesterUsage(_prisma: PrismaService, _userId: string): Promise<number> {
-  return 0;
+export async function requesterUsage(prisma: PrismaService, userId: string): Promise<number> {
+  return prisma.ticket.count({ where: { requesterId: userId } });
 }
 
 /** H07: requisitantes de um cliente, sempre dentro do escopo do usuário (404 fora dele). */

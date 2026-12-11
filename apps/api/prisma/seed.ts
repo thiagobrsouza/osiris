@@ -15,6 +15,11 @@ import {
   DEFAULT_SECURITY_SETTINGS,
   SECURITY_SETTING_KEY,
 } from '../src/modules/settings/security-settings';
+import {
+  DEFAULT_TICKET_FLOW,
+  DEFAULT_TICKET_STATUSES,
+  TICKET_FLOW_SETTING_KEY,
+} from '../src/modules/settings/ticket-flow-settings';
 import { WELCOME_SETTING_KEY } from '../src/modules/system/system.constants';
 
 /** Clientes fictícios (CNPJs válidos gerados a partir de bases inventadas). */
@@ -75,6 +80,21 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
     update: {},
     create: { key: SECURITY_SETTING_KEY, value: DEFAULT_SECURITY_SETTINGS },
   });
+  await prisma.setting.upsert({
+    where: { key: TICKET_FLOW_SETTING_KEY },
+    update: {},
+    create: { key: TICKET_FLOW_SETTING_KEY, value: DEFAULT_TICKET_FLOW },
+  });
+  // Só na primeira vez: depois os status são do administrador (renomear, desativar).
+  if ((await prisma.ticketStatus.count()) === 0) {
+    await prisma.ticketStatus.createMany({
+      data: DEFAULT_TICKET_STATUSES.map((status, index) => ({
+        ...status,
+        system: status.system ?? false,
+        position: index + 1,
+      })),
+    });
+  }
 
   if (!options.sampleData) return;
   if (!options.samplePassword || options.samplePassword.length < 12) {
@@ -114,6 +134,54 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
       });
     }
   }
+
+  await seedSampleTickets(prisma);
+}
+
+/** Dois chamados de exemplo para a fila não começar vazia (só se ainda não houver chamados). */
+async function seedSampleTickets(prisma: PrismaClient): Promise<void> {
+  if ((await prisma.ticket.count()) > 0) return;
+  const [beatriz, carlos, mariana, open, inProgress] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { email: 'beatriz@vidaplena.test' } }),
+    prisma.user.findUniqueOrThrow({ where: { email: 'carlos@horizonte.test' } }),
+    prisma.user.findUniqueOrThrow({ where: { email: 'mariana@osiris.test' } }),
+    prisma.ticketStatus.findFirstOrThrow({
+      where: { category: 'OPEN' },
+      orderBy: { position: 'asc' },
+    }),
+    prisma.ticketStatus.findFirstOrThrow({
+      where: { category: 'IN_PROGRESS' },
+      orderBy: { position: 'asc' },
+    }),
+  ]);
+  await prisma.ticket.create({
+    data: {
+      clientId: beatriz.clientId!,
+      requesterId: beatriz.id,
+      statusId: open.id,
+      subject: 'Erro de autenticação no Microsoft 365',
+      description: 'Desde hoje cedo não consigo entrar no Outlook; aparece "senha incorreta".',
+      priority: 'MEDIUM',
+    },
+  });
+  await prisma.ticket.create({
+    data: {
+      clientId: carlos.clientId!,
+      requesterId: carlos.id,
+      assigneeId: mariana.id,
+      statusId: inProgress.id,
+      subject: 'Lentidão no ERP fiscal',
+      description: 'O fechamento do mês está levando mais de 10 minutos por nota.',
+      priority: 'HIGH',
+      events: {
+        create: {
+          authorId: mariana.id,
+          type: 'REPLY',
+          body: 'Recebido. Estou verificando o servidor do ERP e retorno em seguida.',
+        },
+      },
+    },
+  });
 }
 
 async function main(): Promise<void> {
