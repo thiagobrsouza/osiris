@@ -12,7 +12,7 @@ const TONES: Record<BadgeTone, string> = {
   info: 'bg-info-container text-on-info-container',
 };
 
-const DOTS: Record<BadgeTone, string> = {
+export const BADGE_DOTS: Record<BadgeTone, string> = {
   neutral: 'bg-outline',
   primary: 'bg-primary',
   success: 'bg-success',
@@ -36,7 +36,7 @@ export function StatusBadge({
         TONES[tone],
       )}
     >
-      <span className={cn('size-1.5 rounded-pill', DOTS[tone])} aria-hidden />
+      <span className={cn('size-1.5 rounded-pill', BADGE_DOTS[tone])} aria-hidden />
       {children}
     </span>
   );
