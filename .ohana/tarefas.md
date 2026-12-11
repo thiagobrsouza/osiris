@@ -93,7 +93,7 @@
 
 ## Fase 11: Entrega (PROMPT-INICIAL, Fase 5)
 
-- [~] **T049** Dados de exemplo completos para demonstração · — · todas · `run setup` + `run dev` mostram o sistema populado.
+- [x] **T049** Dados de exemplo completos para demonstração · — · todas · `run setup` + `run dev` mostram o sistema populado. ✔ Seed de demonstração (prisma/demo-data.ts): catálogo, 13 ativos e 5 licenças com vencimentos próximos/vencidos, 3 requisitantes extras, 10 chamados em todos os status com histórico e tempo de resolução, 4 GMUDs e 5 artigos; idempotente por área e só fora de produção. README atualizado. 2 testes de integração (contagens, idempotência, coerência entre clientes, telas populadas e escopo do analista).
 - [ ] **T050** Verificação final: todos os comandos da CLI, Docker do zero, README completo, critérios de aceite marcados em `02-funcionalidades.md`, relatório final · todas · T049 · relatório entregue.
 
 ## Fase 12: Desejáveis (só após a Fase 11)

@@ -8,6 +8,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type Role } from '../src/generated/prisma/client';
 
+import { seedDemoData } from './demo-data';
 import { loadEnvFile } from '../src/config/load-env-file';
 import { hashPassword } from '../src/common/security/password';
 import { withCnpjCheckDigits } from '../src/common/validation/cnpj';
@@ -67,6 +68,8 @@ export interface SeedOptions {
   sampleData: boolean;
   /** Senha dos usuários de exemplo. */
   samplePassword?: string;
+  /** Completa com inventário, chamados variados, GMUDs e artigos para demonstração (T049). */
+  demoData?: boolean;
 }
 
 export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<void> {
@@ -136,6 +139,7 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
   }
 
   await seedSampleTickets(prisma);
+  if (options.demoData) await seedDemoData(prisma, clientIds, passwordHash);
 }
 
 /** Dois chamados de exemplo para a fila não começar vazia (só se ainda não houver chamados). */
@@ -193,6 +197,7 @@ async function main(): Promise<void> {
   try {
     await seed(prisma, {
       sampleData: !production,
+      demoData: !production,
       samplePassword: process.env.SEED_USER_PASSWORD,
     });
     process.stdout.write(
