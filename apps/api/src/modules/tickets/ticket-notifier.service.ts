@@ -13,6 +13,8 @@ export type TicketNotice = { ticketId: string; actorId: string | null } & (
   | { kind: 'publicReply'; eventId: string }
   | { kind: 'statusChanged' }
   | { kind: 'assigned' }
+  | { kind: 'reminder'; days: number }
+  | { kind: 'autoClosed' }
 );
 
 interface Recipient {
@@ -122,6 +124,23 @@ export class TicketNotifier {
           quote: notice.reason,
           link: internalLink,
           linkLabel: 'Abrir chamado',
+        });
+      case 'reminder':
+        return this.mail(notice, ticket.requester, {
+          ...common,
+          headline: 'Aguardando seu retorno',
+          intro: `Seu chamado está sem retorno há ${notice.days} dias. Responda para continuarmos o atendimento; sem resposta, ele será encerrado automaticamente.`,
+          link: portalLink,
+          linkLabel: 'Responder',
+        });
+      case 'autoClosed':
+        return this.mail(notice, ticket.requester, {
+          ...common,
+          headline: 'Chamado encerrado sem resposta',
+          intro:
+            'Encerramos o chamado por falta de retorno. Se ainda precisar de ajuda, reabra-o pelo portal dentro do prazo ou abra um novo chamado.',
+          link: portalLink,
+          linkLabel: 'Ver chamado',
         });
       case 'assigned':
         return this.mail(notice, ticket.assignee, {

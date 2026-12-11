@@ -23,8 +23,8 @@ import {
   type TicketView,
 } from './ticket-view';
 
-/** O requisitante só vê respostas públicas e cobranças, nunca notas internas (H10). */
-const PUBLIC_EVENT_TYPES = ['REPLY', 'REMINDER'] as const;
+/** O requisitante só vê respostas públicas, cobranças e avisos do sistema, nunca notas internas (H10). */
+const PUBLIC_EVENT_TYPES = ['REPLY', 'REMINDER', 'SYSTEM'] as const;
 
 export interface PortalTicketDetail extends TicketView {
   events: TicketEventView[];

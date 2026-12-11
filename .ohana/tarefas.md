@@ -62,8 +62,8 @@
 ## Fase 6: Fluxo automático e e-mail de entrada
 
 - [x] **T033** Configuração do fluxo (3 etapas, status, aviso) API + tela Definições de tickets · H18 · T026 · testes de H18. ✔ GET/PUT /v1/settings/ticket-flow (admin/gerente): 3 etapas com dias (inteiros ≥ 1, encerramento > cobrança) e status por etapa, aviso ao encerrar, prazo de reabertura; CRUD de status (Aberto fixo, em uso só desativa, no fluxo ou último da etapa não sai); auditado; tela /settings/tickets com etapas, resumo ao vivo e lista de status; ADR-034; 4 testes de API + 3 unitários + 4 de tela.
-- [~] **T034** Job de automação (15 min, advisory lock, idempotente, cobranças) · H17 · T030, T033 · testes de H17 com relógio falso.
-- [ ] **T035** Inbox IMAP (adapter real/falso), job de 1 min, vínculo por `[INC-n]`, remetente, dedupe, reabertura por e-mail · H13 · T030 · testes de H13.
+- [x] **T034** Job de automação (15 min, advisory lock, idempotente, cobranças) · H17 · T030, T033 · testes de H17 com relógio falso. ✔ TicketAutomationService a cada 15 min com advisory lock: Aberto → 1ª transição, Em atendimento → Aguardando retorno com cobrança (evento e e-mail), Aguardando → Encerrado sem resposta com a nota e aviso opcional; dias desde a última interação; uma etapa por rodada, automationStage + versão garantem idempotência; requisitante vê cobranças e avisos; jobs parados nos testes; 3 testes com relógio falso.
+- [~] **T035** Inbox IMAP (adapter real/falso), job de 1 min, vínculo por `[INC-n]`, remetente, dedupe, reabertura por e-mail · H13 · T030 · testes de H13.
 
 ## Fase 7: Inventário e alertas
 
