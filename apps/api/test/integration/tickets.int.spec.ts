@@ -292,4 +292,36 @@ describe('H14–H15: chamados do analista', () => {
       summary: { protocol: created.body.protocol },
     });
   });
+
+  it('H16: reaberto e resolvido de novo soma os períodos (detalhe e lista)', async () => {
+    const { mine, requester, analyst } = await setup();
+    const portal = withCsrf(await login(app, requester.email!));
+    const created = await portal
+      .post('/api/v1/portal/tickets')
+      .send({ subject: 'Lento', description: 'x' })
+      .expect(201);
+    const id = created.body.id;
+    const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000);
+
+    await prisma.ticket.update({ where: { id }, data: { openPeriodStartedAt: hoursAgo(1) } });
+    await portal.post(`/api/v1/portal/tickets/${id}/close`).expect(200);
+    await portal.post(`/api/v1/portal/tickets/${id}/reopen`).send({ reason: 'Voltou' }).expect(200);
+    await prisma.ticket.update({ where: { id }, data: { openPeriodStartedAt: hoursAgo(2) } });
+
+    const running = await analyst.agent.get(`/api/v1/tickets/${id}`).expect(200);
+    expect(running.body.resolution.running).toBe(true);
+    expect(running.body.resolution.seconds).toBeGreaterThanOrEqual(3 * 3600 - 5);
+
+    const resolved = await status('Resolvido');
+    await analyst.agent
+      .patch(`/api/v1/tickets/${id}`)
+      .send({ version: running.body.version, statusId: resolved.id })
+      .expect(200);
+    const list = await analyst.agent.get('/api/v1/tickets').expect(200);
+    const item = list.body.items.find((t: { id: string }) => t.id === id);
+    expect(item.resolution.running).toBe(false);
+    expect(item.resolution.seconds).toBeGreaterThanOrEqual(3 * 3600 - 5);
+    expect(item.resolution.seconds).toBeLessThan(3 * 3600 + 60);
+    expect(mine.id).toBe(item.client.id);
+  });
 });
