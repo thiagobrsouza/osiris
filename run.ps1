@@ -114,6 +114,8 @@ Osiris: comandos disponíveis
   test    Roda TODAS as verificações: lint, formatação, tipos, dependências, testes e cobertura (>= 80%).
   lint    Roda o linter, a checagem de formatação e a checagem de tipos.
   build   Gera os artefatos de produção e as imagens Docker.
+  admin:create <nome> <e-mail>
+          Cria um administrador (Pendente) e envia o convite por e-mail para ele definir a senha.
   help    Mostra esta ajuda.
 
 Uso: .\run.ps1 <comando>   (ou: run <comando>; Linux/macOS: ./run.sh <comando>)
@@ -141,6 +143,17 @@ function Invoke-Dev {
   Initialize-Database
   Write-Info 'Iniciando API e web (Ctrl+C para parar)'
   & npm run dev
+}
+
+function Invoke-AdminCreate {
+  Test-Node
+  Test-Deps
+  Initialize-Env
+  if (-not $Rest -or $Rest.Count -lt 2) {
+    Stop-WithError 'Uso: .\run.ps1 admin:create <nome> <e-mail>   (ex.: .\run.ps1 admin:create "Maria Silva" maria@empresa.com.br)'
+  }
+  Initialize-Database
+  Invoke-Checked 'npm' (@('run', 'admin:create', '-w', '@osiris/api', '--silent', '--') + $Rest) 'Não foi possível criar o administrador.'
 }
 
 function Invoke-Start {
@@ -204,6 +217,7 @@ try {
     'setup' { Invoke-Setup }
     'dev' { Invoke-Dev }
     'start' { Invoke-Start }
+    'admin:create' { Invoke-AdminCreate }
     'test' { Invoke-Test }
     'lint' { Invoke-Lint }
     'build' { Invoke-Build }

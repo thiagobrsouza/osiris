@@ -56,6 +56,7 @@ O `run setup` cria dados fictícios (só fora de produção). Todos usam a mesma
 | `test` | Roda **todas** as verificações: lint, formatação, tipos, `npm audit`, testes unitários e de integração (PostgreSQL real no contêiner `db-test`) e cobertura mínima de 80%. |
 | `lint` | Linter, checagem de formatação e checagem de tipos. |
 | `build` | Build da API e do web e imagens Docker. |
+| `admin:create <nome> <e-mail>` | Cria um administrador **Pendente** e envia o convite por e-mail (ele define a própria senha; a senha nunca passa por argumento). Rodar de novo para um admin ainda pendente reenvia o convite. |
 | `help` | Lista os comandos. |
 
 ## Estrutura
@@ -123,6 +124,12 @@ docker compose -f docker-compose.prod.yml --env-file .env up -d --build
 ```
 
 O Caddy emite o certificado HTTPS (Let's Encrypt) e direciona `/api` para a API e o resto para o web. As migrações são aplicadas na subida da API.
+
+Primeiro acesso: crie o administrador (o convite usa o SMTP do `.env` até você configurar o e-mail na tela **Definições de alerta**):
+
+```bash
+docker compose -f docker-compose.prod.yml exec api node dist/cli/admin-create.js "Maria Silva" maria@empresa.com.br
+```
 
 ## Licença
 

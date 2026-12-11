@@ -142,7 +142,8 @@ export class UsersService {
     return toInternal(await this.findInternal(id));
   }
 
-  async create(input: CreateUserInput, actorId: string, ip?: string): Promise<InternalUser> {
+  /** `actorId` nulo: criado pelo sistema (comando `run admin:create`). */
+  async create(input: CreateUserInput, actorId: string | null, ip?: string): Promise<InternalUser> {
     const email = normalizeEmail(input.email);
     await this.assertEmailFree(email);
     const clientIds = await this.validClientIds(input.role, input.allClients, input.clientIds);
@@ -161,7 +162,7 @@ export class UsersService {
     });
     await this.audit.record({
       actorId,
-      actorType: 'USER',
+      actorType: actorId ? 'USER' : 'SYSTEM',
       action: 'user.created',
       entity: 'User',
       entityId: created.id,

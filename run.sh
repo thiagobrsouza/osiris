@@ -92,6 +92,8 @@ Osiris: comandos disponíveis
   test    Roda TODAS as verificações: lint, formatação, tipos, dependências, testes e cobertura (≥ 80%).
   lint    Roda o linter, a checagem de formatação e a checagem de tipos.
   build   Gera os artefatos de produção e as imagens Docker.
+  admin:create <nome> <e-mail>
+          Cria um administrador (Pendente) e envia o convite por e-mail para ele definir a senha.
   help    Mostra esta ajuda.
 
 Uso: ./run.sh <comando>   (Windows: .\run.ps1 <comando> ou run <comando>)
@@ -119,6 +121,15 @@ cmd_dev() {
   prepare_database
   info "Iniciando API e web (Ctrl+C para parar)"
   npm run dev
+}
+
+cmd_admin_create() {
+  check_node
+  ensure_deps
+  ensure_env
+  [ "$#" -ge 2 ] || fail 'Uso: ./run.sh admin:create <nome> <e-mail>   (ex.: ./run.sh admin:create "Maria Silva" maria@empresa.com.br)'
+  prepare_database
+  npm run admin:create -w @osiris/api --silent -- "$@" || exit 1
 }
 
 cmd_start() {
@@ -179,6 +190,10 @@ main() {
   local command="${1:-help}"
   case "$command" in
     setup | dev | start | test | lint | build | help) "cmd_$command" ;;
+    admin:create)
+      shift
+      cmd_admin_create "$@"
+      ;;
     -h | --help) cmd_help ;;
     *)
       printf 'Comando desconhecido: %s\n\n' "$command" >&2
