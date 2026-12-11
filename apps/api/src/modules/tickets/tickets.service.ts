@@ -27,6 +27,7 @@ import {
   type TicketEventView,
   type TicketRow,
   type TicketView,
+  assetLabel,
 } from './ticket-view';
 import type {
   AssigneeOptionsInput,
@@ -46,7 +47,7 @@ export interface TicketQueuePage extends Page<TicketView> {
 }
 
 export interface Change {
-  field: 'subject' | 'priority' | 'status' | 'client' | 'requester' | 'assignee';
+  field: 'subject' | 'priority' | 'status' | 'client' | 'requester' | 'assignee' | 'asset';
   from: string | null;
   to: string | null;
 }
@@ -120,9 +121,15 @@ export class TicketsService {
     assertInScope(scope, input.clientId);
     await this.assertRequester(input.clientId, input.requesterId);
     if (input.assigneeId) await this.assertAssignee(input.clientId, input.assigneeId);
+    if (input.assetId) await this.assertAsset(input.clientId, input.assetId);
     const open = await this.statuses.first('OPEN');
     const row = await this.prisma.ticket.create({
-      data: { ...input, assigneeId: input.assigneeId ?? null, statusId: open.id },
+      data: {
+        ...input,
+        assigneeId: input.assigneeId ?? null,
+        assetId: input.assetId ?? null,
+        statusId: open.id,
+      },
       select: ticketSelect,
     });
     await this.notifier.notify({ kind: 'opened', ticketId: row.id, actorId: user.id });
@@ -183,6 +190,22 @@ export class TicketsService {
       if (assignee) notices.push({ kind: 'assigned', ticketId: id, actorId: user.id });
     } else if (assigneeId && clientId !== row.client.id) {
       await this.assertAssignee(clientId, assigneeId);
+    }
+    // Ativo precisa ser do cliente do chamado: ao trocar o cliente sem escolher outro, o vínculo sai.
+    const assetId =
+      input.assetId !== undefined
+        ? input.assetId
+        : clientId !== row.client.id
+          ? null
+          : (row.asset?.id ?? null);
+    if (assetId !== (row.asset?.id ?? null)) {
+      const asset = assetId ? await this.assertAsset(clientId, assetId) : null;
+      changes.push({
+        field: 'asset',
+        from: row.asset ? assetLabel(row.asset) : null,
+        to: asset ? assetLabel(asset) : null,
+      });
+      data.assetId = assetId;
     }
     if (input.statusId !== undefined && input.statusId !== row.status.id) {
       const status = await this.prisma.ticketStatus.findUnique({ where: { id: input.statusId } });
@@ -297,6 +320,22 @@ export class TicketsService {
       role: { in: ['ADMIN', 'MANAGER', 'ANALYST'] },
       OR: [{ role: 'ADMIN' }, { allClients: true }, { clients: { some: { clientId } } }],
     };
+  }
+
+  /** Ativo do mesmo cliente e não arquivado. */
+  private async assertAsset(clientId: string, assetId: string) {
+    const asset = await this.prisma.asset.findFirst({
+      where: { id: assetId, clientId, archivedAt: null },
+      select: { id: true, number: true, name: true },
+    });
+    if (!asset) {
+      throw new UnprocessableEntityException({
+        code: 'VALIDATION',
+        message: 'Escolha um ativo do cliente do chamado.',
+        fields: [{ field: 'assetId', message: 'Escolha um ativo do cliente do chamado.' }],
+      });
+    }
+    return asset;
   }
 
   private async assertAssignee(clientId: string, userId: string) {

@@ -19,7 +19,12 @@ import { useMe } from '@/lib/session';
 import { messages } from '@/messages/pt-BR';
 import { PriorityBadge, TicketStatusBadge } from './ticket-badges';
 import { TicketComposer } from './ticket-composer';
-import { useAssigneeOptions, useClientOptions, useRequesterOptions } from './ticket-options';
+import {
+  useAssetOptions,
+  useAssigneeOptions,
+  useClientOptions,
+  useRequesterOptions,
+} from './ticket-options';
 import { TicketTimeline } from './ticket-timeline';
 import { useTicketStatuses } from './tickets-queue';
 import {
@@ -40,6 +45,7 @@ interface FormInput {
   clientId: string;
   requesterId: string;
   assigneeId: string;
+  assetId: string;
 }
 
 function toForm(ticket: Detail): FormInput {
@@ -50,6 +56,7 @@ function toForm(ticket: Detail): FormInput {
     clientId: ticket.client.id,
     requesterId: ticket.requester.id,
     assigneeId: ticket.assignee?.id ?? '',
+    assetId: ticket.asset?.id ?? '',
   };
 }
 
@@ -83,6 +90,7 @@ function TicketDetailContent({
   const clients = useClientOptions();
   const requesters = useRequesterOptions(clientId);
   const assignees = useAssigneeOptions(clientId);
+  const assets = useAssetOptions(clientId);
 
   const store = (detail: Detail) => {
     queryClient.setQueryData(queryKey, detail);
@@ -99,7 +107,10 @@ function TicketDetailContent({
     const changed = Object.fromEntries(
       (Object.keys(values) as Array<keyof FormInput>)
         .filter((key) => values[key] !== initial[key])
-        .map((key) => [key, key === 'assigneeId' ? values[key] || null : values[key]]),
+        .map((key) => [
+          key,
+          key === 'assigneeId' || key === 'assetId' ? values[key] || null : values[key],
+        ]),
     );
     try {
       store(
@@ -113,7 +124,13 @@ function TicketDetailContent({
         return;
       }
       setError(
-        applyApiError(err, form.setError, ['subject', 'statusId', 'requesterId', 'assigneeId']),
+        applyApiError(err, form.setError, [
+          'subject',
+          'statusId',
+          'requesterId',
+          'assigneeId',
+          'assetId',
+        ]),
       );
     }
   });
@@ -233,6 +250,7 @@ function TicketDetailContent({
                   onChange: () => {
                     form.setValue('requesterId', '');
                     form.setValue('assigneeId', '');
+                    form.setValue('assetId', '');
                   },
                 })}
               />
@@ -244,6 +262,16 @@ function TicketDetailContent({
                 }
                 error={errors.requesterId?.message}
                 {...form.register('requesterId')}
+              />
+              <SelectField
+                label={t.fieldAsset}
+                placeholder={t.noAsset}
+                options={
+                  assets.data ??
+                  (ticket.asset ? [{ value: ticket.asset.id, label: ticket.asset.label }] : [])
+                }
+                error={errors.assetId?.message}
+                {...form.register('assetId')}
               />
               <Button
                 type="submit"

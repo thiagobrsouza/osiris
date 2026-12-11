@@ -27,6 +27,7 @@ export function ticket(overrides: Partial<TicketView> = {}): TicketView {
     client: { id: 'c1', name: 'Construtora Horizonte' },
     requester: { id: 'r1', name: 'Carlos Souza' },
     assignee: { id: 'u1', name: 'Mariana Costa' },
+    asset: null,
     createdAt: '2026-12-09T14:10:00.000Z',
     lastActivityAt: '2026-12-09T14:18:00.000Z',
     resolvedAt: null,

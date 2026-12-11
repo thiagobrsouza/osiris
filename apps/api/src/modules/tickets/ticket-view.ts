@@ -1,6 +1,9 @@
 import type { Prisma, TicketStatusCategory } from '../../generated/prisma/client';
 import { elapsedSeconds, protocol } from './ticket-lifecycle';
 
+export const assetLabel = (a: { number: number; name: string }) =>
+  `AST-${String(a.number).padStart(4, '0')} ${a.name}`;
+
 export const statusSelect = { id: true, name: true, color: true, category: true } as const;
 const person = { select: { id: true, name: true } } as const;
 
@@ -12,7 +15,7 @@ export const ticketSelect = {
   description: true,
   priority: true,
   version: true,
-  assetId: true,
+  asset: { select: { id: true, number: true, name: true } },
   createdAt: true,
   lastActivityAt: true,
   resolvedAt: true,
@@ -39,7 +42,8 @@ export interface TicketView {
   client: { id: string; name: string };
   requester: { id: string; name: string };
   assignee: { id: string; name: string } | null;
-  assetId: string | null;
+  /** Ativo vinculado ("AST-0001 nome"). */
+  asset: { id: string; label: string } | null;
   createdAt: Date;
   lastActivityAt: Date;
   resolvedAt: Date | null;
@@ -49,9 +53,10 @@ export interface TicketView {
 }
 
 export function toTicketView(row: TicketRow, now = new Date()): TicketView {
-  const { openPeriodStartedAt, resolutionSeconds, clientId: _clientId, ...rest } = row;
+  const { openPeriodStartedAt, resolutionSeconds, clientId: _clientId, asset, ...rest } = row;
   return {
     ...rest,
+    asset: asset ? { id: asset.id, label: assetLabel(asset) } : null,
     protocol: protocol(row.number),
     resolution: {
       seconds: elapsedSeconds({ resolutionSeconds, openPeriodStartedAt }, now),

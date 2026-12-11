@@ -22,7 +22,7 @@ export const listTicketsSchema = paginationSchema.extend({
 });
 export type ListTicketsInput = z.infer<typeof listTicketsSchema>;
 
-/** H14: em nome de um requisitante. Ativo vinculado entra com o inventário (Fase 7). */
+/** H14: em nome de um requisitante; ativo vinculado opcional, do mesmo cliente (ADR-031). */
 export const createTicketSchema = z
   .object({
     clientId: id,
@@ -31,6 +31,7 @@ export const createTicketSchema = z
     description: z.string().trim().min(1, 'Descreva o problema.').max(20_000),
     priority: priority.default('MEDIUM'),
     assigneeId: id.nullable().optional(),
+    assetId: id.nullable().optional(),
   })
   .strict();
 export type CreateTicketInput = z.infer<typeof createTicketSchema>;
@@ -45,6 +46,7 @@ export const updateTicketSchema = z
     clientId: id.optional(),
     requesterId: id.optional(),
     assigneeId: id.nullable().optional(),
+    assetId: id.nullable().optional(),
   })
   .strict();
 export type UpdateTicketInput = z.infer<typeof updateTicketSchema>;

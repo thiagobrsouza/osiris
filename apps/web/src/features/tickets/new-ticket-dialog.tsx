@@ -13,7 +13,12 @@ import { FormError } from '@/features/auth/auth-card';
 import { applyApiError } from '@/features/auth/form-errors';
 import { apiPost } from '@/lib/api';
 import { messages } from '@/messages/pt-BR';
-import { useAssigneeOptions, useClientOptions, useRequesterOptions } from './ticket-options';
+import {
+  useAssetOptions,
+  useAssigneeOptions,
+  useClientOptions,
+  useRequesterOptions,
+} from './ticket-options';
 import { PRIORITIES, TICKETS_QUERY_KEY, type TicketView } from './types';
 
 const t = messages.tickets;
@@ -25,6 +30,7 @@ const schema = z.object({
   description: z.string().trim().min(1, 'Descreva o problema.'),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
   assigneeId: z.string(),
+  assetId: z.string(),
 });
 type FormInput = z.infer<typeof schema>;
 
@@ -35,9 +41,10 @@ const EMPTY: FormInput = {
   description: '',
   priority: 'MEDIUM',
   assigneeId: '',
+  assetId: '',
 };
 
-/** H14: abrir chamado em nome de um requisitante (ativo vinculado: Fase 7). */
+/** H14: abrir chamado em nome de um requisitante, com ativo vinculado opcional. */
 export function NewTicketDialog({
   open,
   onOpenChange,
@@ -56,6 +63,7 @@ export function NewTicketDialog({
   const clients = useClientOptions(open);
   const requesters = useRequesterOptions(clientId);
   const assignees = useAssigneeOptions(clientId);
+  const assets = useAssetOptions(clientId);
 
   const close = (next: boolean) => {
     if (!next) {
@@ -65,12 +73,13 @@ export function NewTicketDialog({
     onOpenChange(next);
   };
 
-  const submit = form.handleSubmit(async ({ assigneeId, ...values }) => {
+  const submit = form.handleSubmit(async ({ assigneeId, assetId, ...values }) => {
     setError(null);
     try {
       const ticket = await apiPost<TicketView>('/v1/tickets', {
         ...values,
         assigneeId: assigneeId || null,
+        assetId: assetId || null,
       });
       await queryClient.invalidateQueries({ queryKey: TICKETS_QUERY_KEY });
       toast({ title: t.created(ticket.protocol), tone: 'success' });
@@ -85,6 +94,7 @@ export function NewTicketDialog({
           'description',
           'priority',
           'assigneeId',
+          'assetId',
         ]),
       );
     }
@@ -111,6 +121,7 @@ export function NewTicketDialog({
               onChange: () => {
                 form.setValue('requesterId', '');
                 form.setValue('assigneeId', '');
+                form.setValue('assetId', '');
               },
             })}
           />
@@ -135,6 +146,14 @@ export function NewTicketDialog({
             disabled={!clientId}
             error={errors.assigneeId?.message}
             {...form.register('assigneeId')}
+          />
+          <SelectField
+            label={t.fieldAsset}
+            placeholder={t.noAsset}
+            options={assets.data ?? []}
+            disabled={!clientId}
+            error={errors.assetId?.message}
+            {...form.register('assetId')}
           />
         </div>
         <TextAreaField

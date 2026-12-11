@@ -68,8 +68,8 @@
 ## Fase 7: Inventário e alertas
 
 - [x] **T036** Catálogo: tipos, fabricantes, modelos (API + tela) · H22 · T014 · testes de H22. ✔ Migração do inventário (tipos, fabricantes, modelos, ativos, licenças, ativo↔licença, chamado→ativo); /v1/catalog/{types,manufacturers,models}: internos cadastram, gerente/admin excluem; nomes únicos sem diferenciar maiúsculas (modelo por fabricante); em uso bloqueia com a lista (usedBy, ativos fora do escopo só contam); auditado; tela /assets/catalog com abas; 3 testes de API + 3 de tela.
-- [~] **T037** Ativos: API (`AST-n`, status, garantia, arquivar, responsável) + tela · H23 · T036, T022 · testes de H23 e isolamento.
-- [ ] **T038** Licenças: API (saldo com bloqueio em transação, associação em lote) + tela · H24 · T037 · testes de H24, incluindo concorrência.
+- [x] **T037** Ativos: API (`AST-n`, status, garantia, arquivar, responsável) + tela · H23 · T036, T022 · testes de H23 e isolamento. ✔ /v1/assets: patrimônio AST-0001, cliente, modelo, responsável (requisitante do cliente), serial, status, entrada, garantia ≥ entrada, notas; situação (vigente, vence em 30 dias, vencido, arquivado) com totais; filtros por status, cliente, modelo, fabricante, tipo e busca; arquivar/desarquivar; excluir só gerente/admin; isolamento 404; chamado ganha ativo vinculado do mesmo cliente (histórico; sai ao trocar o cliente); telas /assets e /assets/[id]; "Vincular licenças" fica com a T038; 4 testes de API + 3 unitários + 3 de tela.
+- [~] **T038** Licenças: API (saldo com bloqueio em transação, associação em lote) + tela · H24 · T037 · testes de H24, incluindo concorrência.
 - [ ] **T039** Definições de alerta (SMTP/IMAP na tela, testar conexão, prazos, destinatários) · H20, H25 · T015 · testes de H20 (e-mail).
 - [ ] **T040** Job de vencimentos (marcos 1º aviso e reforço, sem duplicar) · H25 · T038, T039 · testes de H25.
 - [ ] **T041** Dashboard (chamados por status, licenças a vencer, próximas GMUDs, recentes) · H14, H25 · T028, T038 · conforme `dashboard_inicial_os_ris`.

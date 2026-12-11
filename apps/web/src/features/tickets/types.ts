@@ -29,6 +29,7 @@ export interface TicketView {
   client: PersonRef;
   requester: PersonRef;
   assignee: PersonRef | null;
+  asset: { id: string; label: string } | null;
   createdAt: string;
   lastActivityAt: string;
   resolvedAt: string | null;

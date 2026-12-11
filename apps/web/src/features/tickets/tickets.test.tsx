@@ -80,6 +80,9 @@ describe('H14: fila do analista', () => {
       'GET /v1/tickets/assignee-options?clientId=c1': {
         body: [{ id: 'u1', name: 'Mariana Costa' }],
       },
+      'GET /v1/assets?clientId=c1&pageSize=100&sort=name&dir=asc': {
+        body: { items: [{ id: 'a1', code: 'AST-0007', name: 'NB-FIN-01' }] },
+      },
       'POST /v1/tickets': { status: 201, body: ticket({ id: 't9', protocol: 'INC-9' }) },
     });
     renderWithProviders(<TicketsQueue />, asAnalyst());
@@ -99,6 +102,10 @@ describe('H14: fila do analista', () => {
       await within(dialog).findByRole('option', { name: 'Carlos Souza' }),
     );
     await userEvent.selectOptions(within(dialog).getByLabelText('Prioridade'), 'CRITICAL');
+    await userEvent.selectOptions(
+      within(dialog).getByLabelText('Ativo vinculado'),
+      await within(dialog).findByRole('option', { name: 'AST-0007 NB-FIN-01' }),
+    );
     await userEvent.type(within(dialog).getByLabelText(/Descrição/), 'Sem internet');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Criar chamado' }));
 
@@ -110,6 +117,7 @@ describe('H14: fila do analista', () => {
       description: 'Sem internet',
       priority: 'CRITICAL',
       assigneeId: null,
+      assetId: 'a1',
     });
     expect(push).toHaveBeenCalledWith('/tickets/t9');
   });
