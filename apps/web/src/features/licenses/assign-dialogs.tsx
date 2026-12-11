@@ -16,7 +16,7 @@ import { LICENSES_QUERY_KEY, type LicensesPage } from './types';
 
 const t = messages.licenses;
 
-interface PickItem {
+export interface PickItem {
   id: string;
   label: string;
   hint?: React.ReactNode;
@@ -24,7 +24,7 @@ interface PickItem {
 }
 
 /** Lista com busca e caixas de seleção (base dos dois diálogos de associação). */
-function PickList({
+export function PickList({
   items,
   selected,
   onToggle,

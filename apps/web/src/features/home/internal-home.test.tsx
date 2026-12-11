@@ -42,6 +42,30 @@ const DATA: DashboardData = {
       daysLeft: 18,
     },
   ],
+  changes: {
+    upcoming: [
+      {
+        id: 'c1',
+        code: 'GMUD-214',
+        title: 'Migração Firewall Matriz',
+        client: { id: 'k1', name: 'Vida Plena' },
+        owner: { id: 'u1', name: 'Marina' },
+        approver: { id: 'r1', name: 'Felipe' },
+        risk: 'HIGH',
+        status: 'AWAITING_APPROVAL',
+        approvalRequired: true,
+        startsAt: '2027-03-10T22:00:00-03:00',
+        endsAt: '2027-03-10T23:30:00-03:00',
+        approvedAt: null,
+        createdAt: '2027-03-01T12:00:00Z',
+        updatedAt: '2027-03-01T12:00:00Z',
+        ticketCount: 0,
+      },
+    ],
+    pending: 4,
+    week: 9,
+    weekAwaiting: 1,
+  },
   recentTickets: [
     {
       id: 't1',
@@ -81,7 +105,14 @@ describe('H14/H25: dashboard inicial', () => {
     expect(screen.getByText('Vida Plena · 98 de 120 em uso')).toBeInTheDocument();
     expect(screen.getByText('INC-4092')).toBeInTheDocument();
     expect(screen.getByText('Sem responsável')).toBeInTheDocument();
-    expect(screen.getByText('Nenhuma GMUD programada.')).toBeInTheDocument();
+    expect(screen.getByText('9')).toBeInTheDocument();
+    expect(screen.getByText('1 aguardando aprovação')).toBeInTheDocument();
+    expect(screen.getByText('4 pendentes')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Migração Firewall Matriz' })).toHaveAttribute(
+      'href',
+      '/changes/c1',
+    );
+    expect(screen.getByText('GMUD-214 · 10/03/2027, 22:00 às 23:30')).toBeInTheDocument();
   });
 
   it('estados vazios', async () => {
@@ -92,6 +123,7 @@ describe('H14/H25: dashboard inicial', () => {
           tickets: { active: 0, open: 0, periodTotal: 0, byStatus: [] },
           expiringLicenses: [],
           recentTickets: [],
+          changes: { upcoming: [], pending: 0, week: 0, weekAwaiting: 0 },
         },
       },
     });
@@ -99,5 +131,7 @@ describe('H14/H25: dashboard inicial', () => {
     expect(await screen.findByText('Nenhum chamado aberto no período.')).toBeInTheDocument();
     expect(screen.getByText('Nenhuma licença vence nos próximos 30 dias.')).toBeInTheDocument();
     expect(screen.getByText('Nenhum chamado ainda.')).toBeInTheDocument();
+    expect(screen.getByText('Nenhuma GMUD programada.')).toBeInTheDocument();
+    expect(screen.getByText('Nenhuma aguardando aprovação')).toBeInTheDocument();
   });
 });

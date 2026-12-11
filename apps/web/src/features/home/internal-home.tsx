@@ -12,6 +12,8 @@ import { DataTable, type Column } from '@/components/ui/data-table';
 import { PageHeader } from '@/components/ui/page-header';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { formatDate } from '@/features/assets/types';
+import { ChangeStatusBadge } from '@/features/changes/change-badges';
+import { formatWindow, type ChangeView } from '@/features/changes/types';
 import { NewTicketDialog } from '@/features/tickets/new-ticket-dialog';
 import { TicketStatusBadge } from '@/features/tickets/ticket-badges';
 import { CATEGORY_TONE, formatDateTime, type TicketCategory } from '@/features/tickets/types';
@@ -45,6 +47,7 @@ export interface DashboardData {
     expiryDate: string;
     daysLeft: number;
   }>;
+  changes: { upcoming: ChangeView[]; pending: number; week: number; weekAwaiting: number };
   recentTickets: Array<{
     id: string;
     protocol: string;
@@ -181,6 +184,50 @@ function ExpiringLicenses({ data }: { data: DashboardData }) {
   );
 }
 
+/** H27: próximas GMUDs (não encerradas, janela ainda por vir ou em andamento). */
+function UpcomingChanges({ data }: { data: DashboardData }) {
+  const { upcoming, pending } = data.changes;
+  return (
+    <Card>
+      <CardHeader
+        title={t.changesTitle}
+        actions={
+          pending > 0 ? (
+            <span className="text-label-lg text-on-surface-variant tabular-nums">
+              {t.changesPending(pending)}
+            </span>
+          ) : undefined
+        }
+      />
+      {upcoming.length === 0 ? (
+        <p className="text-body-md text-on-surface-variant">{t.changesEmpty}</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-outline-variant">
+          {upcoming.map((c) => (
+            <li key={c.id} className="flex items-center justify-between gap-3 py-2">
+              <div className="min-w-0">
+                <Link
+                  href={`/changes/${c.id}`}
+                  className="block truncate text-body-md font-medium text-on-surface hover:underline"
+                >
+                  {c.title}
+                </Link>
+                <p className="truncate text-body-sm text-on-surface-variant">
+                  {c.code} · {formatWindow(c.startsAt, c.endsAt)}
+                </p>
+              </div>
+              <ChangeStatusBadge status={c.status} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link href="/changes" className={cn(buttonClasses('secondary', 'sm'), 'mt-3 w-full')}>
+        {t.seeChanges}
+      </Link>
+    </Card>
+  );
+}
+
 type Recent = DashboardData['recentTickets'][number];
 
 /** Tela inicial interna (H14/H25, design `dashboard_inicial_os_ris`). */
@@ -257,8 +304,8 @@ export function InternalHome() {
             <Kpi
               title={t.kpiChanges}
               hint={t.kpiChangesHint}
-              value="—"
-              detail={t.changesSoon}
+              value={number.format(data.changes.week)}
+              detail={t.kpiChangesDetail(data.changes.weekAwaiting)}
               icon={<RefreshCcw size={20} />}
             />
           </section>
@@ -266,10 +313,7 @@ export function InternalHome() {
             <StatusBars data={data} />
             <div className="flex flex-col gap-4">
               <ExpiringLicenses data={data} />
-              <Card>
-                <CardHeader title={t.changesTitle} />
-                <p className="text-body-md text-on-surface-variant">{t.changesEmpty}</p>
-              </Card>
+              <UpcomingChanges data={data} />
             </div>
           </div>
           <Card>

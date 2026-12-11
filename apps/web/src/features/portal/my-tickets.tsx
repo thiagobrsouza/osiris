@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/card';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { SelectField, TextField } from '@/components/ui/field';
 import { PageHeader } from '@/components/ui/page-header';
+import { PendingApprovals } from '@/features/changes/change-approval';
 import { Pagination } from '@/components/ui/pagination';
 import { formatDateTime, type TicketCategory, type TicketView } from '@/features/tickets/types';
 import { apiGet } from '@/lib/api';
@@ -114,6 +115,7 @@ export function MyTickets() {
           </Button>
         }
       />
+      <PendingApprovals />
       <section aria-label={t.myTickets} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {kpis.map((kpi) => (
           <Card key={kpi.label} className="gap-1">
