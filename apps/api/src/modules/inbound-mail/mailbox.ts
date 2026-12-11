@@ -1,7 +1,8 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ImapFlow } from 'imapflow';
 import { simpleParser } from 'mailparser';
-import { APP_CONFIG, type AppConfig } from '../../config/config.module';
+import type { ResolvedImap } from '../settings/mail-settings';
+import { MailSettingsService } from '../settings/mail-settings.service';
 
 /** E-mail recebido, já reduzido ao que o sistema usa. */
 export interface InboundMessage {
@@ -16,28 +17,22 @@ export interface InboundMessage {
 
 /** Porta de entrada de e-mail (spec 07 / ADR-010): IMAP real ou memória nos testes. */
 export abstract class Mailbox {
-  abstract readonly enabled: boolean;
+  /** Sem IMAP (tela ou .env), o recebimento fica desativado (H13). */
+  abstract isEnabled(): Promise<boolean>;
   /** Mensagens ainda não processadas. */
   abstract fetch(): Promise<InboundMessage[]>;
   /** Marca como processada (lida), aceita ou ignorada, para não voltar na próxima leitura. */
   abstract markProcessed(uids: readonly string[]): Promise<void>;
 }
 
-/** Sem IMAP configurado: o envio continua e o recebimento fica desativado (H13). */
-export class DisabledMailbox extends Mailbox {
-  readonly enabled = false;
-  fetch(): Promise<InboundMessage[]> {
-    return Promise.resolve([]);
-  }
-  markProcessed(): Promise<void> {
-    return Promise.resolve();
-  }
-}
-
 /** Para testes: mensagens colocadas pelo próprio teste. */
 @Injectable()
 export class MemoryMailbox extends Mailbox {
-  readonly enabled = true;
+  enabled = true;
+
+  isEnabled(): Promise<boolean> {
+    return Promise.resolve(this.enabled);
+  }
   readonly inbox: InboundMessage[] = [];
 
   deliver(message: Omit<InboundMessage, 'uid' | 'messageId'> & { messageId?: string }): string {
@@ -65,25 +60,31 @@ const MAX_PER_RUN = 50;
 /** Leitura da caixa dedicada (ex.: chamados@empresa) por IMAP. */
 @Injectable()
 export class ImapMailbox extends Mailbox {
-  readonly enabled = true;
   private readonly logger = new Logger(ImapMailbox.name);
 
-  constructor(@Inject(APP_CONFIG) private readonly config: AppConfig) {
+  constructor(private readonly settings: MailSettingsService) {
     super();
   }
 
-  private client(): ImapFlow {
-    return new ImapFlow({
-      host: this.config.IMAP_HOST,
-      port: this.config.IMAP_PORT,
-      secure: this.config.IMAP_SECURE,
-      auth: { user: this.config.IMAP_USER, pass: this.config.IMAP_PASSWORD },
+  async isEnabled(): Promise<boolean> {
+    return (await this.settings.resolveImap()) !== null;
+  }
+
+  private async client(): Promise<{ client: ImapFlow; imap: ResolvedImap }> {
+    const imap = await this.settings.resolveImap();
+    if (!imap) throw new Error('IMAP não configurado.');
+    const client = new ImapFlow({
+      host: imap.host,
+      port: imap.port,
+      secure: imap.secure,
+      auth: { user: imap.user, pass: imap.password },
       logger: false,
     });
+    return { client, imap };
   }
 
   async fetch(): Promise<InboundMessage[]> {
-    const client = this.client();
+    const { client, imap } = await this.client();
     await client.connect();
     const lock = await client.getMailboxLock('INBOX');
     try {
@@ -98,7 +99,7 @@ export class ImapMailbox extends Mailbox {
         const parsed = await simpleParser(item.source);
         messages.push({
           uid: String(uid),
-          messageId: parsed.messageId ?? `<imap-${uid}@${this.config.IMAP_HOST}>`,
+          messageId: parsed.messageId ?? `<imap-${uid}@${imap.host}>`,
           from: parsed.from?.value[0]?.address ?? '',
           subject: parsed.subject ?? '',
           text: parsed.text ?? '',
@@ -113,7 +114,7 @@ export class ImapMailbox extends Mailbox {
 
   async markProcessed(uids: readonly string[]): Promise<void> {
     if (uids.length === 0) return;
-    const client = this.client();
+    const { client } = await this.client();
     await client.connect();
     const lock = await client.getMailboxLock('INBOX');
     try {

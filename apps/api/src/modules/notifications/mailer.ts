@@ -1,6 +1,8 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import nodemailer, { type Transporter } from 'nodemailer';
-import { APP_CONFIG, type AppConfig } from '../../config/config.module';
+import { smtpTransportOptions } from '../settings/mail-probe';
+import type { ResolvedSmtp } from '../settings/mail-settings';
+import { MailSettingsService } from '../settings/mail-settings.service';
 
 export interface MailMessage {
   to: string;
@@ -14,24 +16,29 @@ export abstract class Mailer {
   abstract send(message: MailMessage): Promise<void>;
 }
 
-/** Envio real por SMTP (em dev, o Mailpit captura tudo em http://localhost:8025). */
+/**
+ * Envio real por SMTP: o da tela "Definições de alerta" se ativo, senão o do .env (H20).
+ * Em dev, o Mailpit captura tudo em http://localhost:8025.
+ */
 @Injectable()
 export class SmtpMailer extends Mailer {
   private readonly logger = new Logger(SmtpMailer.name);
-  private readonly transport: Transporter;
+  private current: { config: ResolvedSmtp; transport: Transporter } | null = null;
 
-  constructor(@Inject(APP_CONFIG) private readonly config: AppConfig) {
+  constructor(private readonly settings: MailSettingsService) {
     super();
-    this.transport = nodemailer.createTransport({
-      host: config.SMTP_HOST,
-      port: config.SMTP_PORT,
-      secure: config.SMTP_SECURE,
-      auth: config.SMTP_USER ? { user: config.SMTP_USER, pass: config.SMTP_PASSWORD } : undefined,
-    });
   }
 
   async send(message: MailMessage): Promise<void> {
-    await this.transport.sendMail({ from: this.config.SMTP_FROM, ...message });
+    const config = await this.settings.resolveSmtp();
+    if (this.current?.config !== config) {
+      this.current?.transport.close();
+      this.current = {
+        config,
+        transport: nodemailer.createTransport(smtpTransportOptions(config)),
+      };
+    }
+    await this.current.transport.sendMail({ from: config.from, ...message });
     // Sem destinatário nem conteúdo no log (dados pessoais e códigos).
     this.logger.log({ subject: message.subject }, 'E-mail enviado');
   }

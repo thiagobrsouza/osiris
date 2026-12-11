@@ -84,8 +84,8 @@ Todas estão documentadas em [`.env.example`](.env.example). O `run setup` cria 
 | `ENCRYPTION_KEY` | Chave AES-256 (base64) para segredos TOTP e senhas SMTP/IMAP. **Guarde uma cópia fora do servidor: perdê-la invalida esses dados.** |
 | `SESSION_SECRET` | Assinatura dos tokens CSRF |
 | `SEED_USER_PASSWORD` | Senha dos usuários de exemplo (só desenvolvimento) |
-| `SMTP_*` | Envio de e-mails (em dev, Mailpit) |
-| `IMAP_*` | Caixa dedicada às respostas dos chamados, lida a cada 1 min: e-mails com `[INC-n]` no assunto vindos do requisitante entram no histórico (vazio = recebimento desativado; o envio continua) |
+| `SMTP_*` | Envio de e-mails (em dev, Mailpit). Pode ser substituído na tela Configurações › Definições de alerta (senha guardada criptografada) |
+| `IMAP_*` | Caixa dedicada às respostas dos chamados, lida a cada 1 min: e-mails com `[INC-n]` no assunto vindos do requisitante entram no histórico (vazio = recebimento desativado; o envio continua). Também configurável na tela Definições de alerta |
 | `DOMAIN`, `ACME_EMAIL` | Produção: domínio e e-mail do Let's Encrypt |
 
 A API não sobe se faltar ou estiver inválida alguma variável obrigatória, e mostra a lista do que corrigir.

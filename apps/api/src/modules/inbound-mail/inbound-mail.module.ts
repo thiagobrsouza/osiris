@@ -2,19 +2,18 @@ import { Module } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../config/config.module';
 import { TicketsModule } from '../tickets/tickets.module';
 import { InboundMailService } from './inbound-mail.service';
-import { DisabledMailbox, ImapMailbox, Mailbox, MemoryMailbox } from './mailbox';
+import { MailSettingsService } from '../settings/mail-settings.service';
+import { ImapMailbox, Mailbox, MemoryMailbox } from './mailbox';
 
-/** MAIL_TRANSPORT=memory (testes) usa a caixa em memória; sem IMAP_HOST, recebimento desativado. */
+/** MAIL_TRANSPORT=memory (testes) usa a caixa em memória; sem IMAP (tela ou .env), recebimento desativado. */
 @Module({
   imports: [TicketsModule],
   providers: [
     {
       provide: Mailbox,
-      inject: [APP_CONFIG],
-      useFactory: (config: AppConfig) => {
-        if (config.MAIL_TRANSPORT === 'memory') return new MemoryMailbox();
-        return config.IMAP_HOST ? new ImapMailbox(config) : new DisabledMailbox();
-      },
+      inject: [APP_CONFIG, MailSettingsService],
+      useFactory: (config: AppConfig, settings: MailSettingsService) =>
+        config.MAIL_TRANSPORT === 'memory' ? new MemoryMailbox() : new ImapMailbox(settings),
     },
     InboundMailService,
   ],

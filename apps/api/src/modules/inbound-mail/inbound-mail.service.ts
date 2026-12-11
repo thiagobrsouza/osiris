@@ -35,14 +35,10 @@ export class InboundMailService {
     private readonly settings: SettingsService,
   ) {}
 
-  get enabled(): boolean {
-    return this.mailbox.enabled;
-  }
-
   @Cron('* * * * *', { name: 'inbound-mail' })
   async scheduled(): Promise<void> {
-    if (!this.mailbox.enabled) return;
     try {
+      if (!(await this.mailbox.isEnabled())) return;
       await withJobLock(this.prisma, 'inbound-mail', async () => {
         await this.poll();
       });

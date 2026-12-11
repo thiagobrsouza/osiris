@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loadConfig } from '../../config/env';
+import nodemailer from 'nodemailer';
+import type { MailSettingsService } from '../settings/mail-settings.service';
 import { TEST_ENV } from '../../../test/helpers/test-env';
 import { MemoryMailer, SmtpMailer } from './mailer';
 import { escapeHtml, inviteEmail, passwordResetEmail } from './templates';
@@ -44,15 +45,37 @@ describe('adapters de e-mail', () => {
     expect(mailer.sent).toHaveLength(0);
   });
 
-  it('SMTP usa o remetente configurado', async () => {
-    const config = loadConfig({ ...TEST_ENV, SMTP_USER: 'u', SMTP_PASSWORD: 'p' });
-    const mailer = new SmtpMailer(config);
+  it('SMTP usa o remetente da configuração vigente e recria o transporte quando ela muda', async () => {
+    const env = {
+      source: 'env' as const,
+      host: 'localhost',
+      port: 1025,
+      security: 'NONE' as const,
+      user: '',
+      password: '',
+      from: TEST_ENV.SMTP_FROM,
+    };
+    const custom = { ...env, source: 'custom' as const, from: '"Suporte" <suporte@x.test>' };
+    const resolveSmtp = vi
+      .fn()
+      .mockResolvedValueOnce(env)
+      .mockResolvedValueOnce(env)
+      .mockResolvedValue(custom);
     const sendMail = vi.fn().mockResolvedValue({});
-    (mailer as unknown as { transport: { sendMail: typeof sendMail } }).transport.sendMail =
-      sendMail;
+    const createTransport = vi.spyOn(nodemailer, 'createTransport').mockReturnValue({
+      sendMail,
+      close: vi.fn(),
+    } as unknown as ReturnType<typeof nodemailer.createTransport>);
+    const mailer = new SmtpMailer({ resolveSmtp } as unknown as MailSettingsService);
     await mailer.send({ to: 'a@x.test', subject: 'Oi', text: 't', html: 'h' });
-    expect(sendMail).toHaveBeenCalledWith(
-      expect.objectContaining({ from: TEST_ENV.SMTP_FROM, to: 'a@x.test' }),
-    );
+    await mailer.send({ to: 'a@x.test', subject: 'Oi', text: 't', html: 'h' });
+    await mailer.send({ to: 'a@x.test', subject: 'Oi', text: 't', html: 'h' });
+    expect(createTransport).toHaveBeenCalledTimes(2);
+    expect(sendMail.mock.calls.map(([m]) => (m as { from: string }).from)).toEqual([
+      TEST_ENV.SMTP_FROM,
+      TEST_ENV.SMTP_FROM,
+      '"Suporte" <suporte@x.test>',
+    ]);
+    createTransport.mockRestore();
   });
 });
