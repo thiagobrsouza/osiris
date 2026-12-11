@@ -125,9 +125,9 @@ export class TicketsService {
       data: { ...input, assigneeId: input.assigneeId ?? null, statusId: open.id },
       select: ticketSelect,
     });
-    await this.notifier.notify({ kind: 'opened', ticketId: row.id });
-    if (row.assignee && row.assignee.id !== user.id) {
-      await this.notifier.notify({ kind: 'assigned', ticketId: row.id });
+    await this.notifier.notify({ kind: 'opened', ticketId: row.id, actorId: user.id });
+    if (row.assignee) {
+      await this.notifier.notify({ kind: 'assigned', ticketId: row.id, actorId: user.id });
     }
     return toTicketView(row);
   }
@@ -180,7 +180,7 @@ export class TicketsService {
         to: assignee?.name ?? null,
       });
       data.assigneeId = assigneeId;
-      if (assignee && assignee.id !== user.id) notices.push({ kind: 'assigned', ticketId: id });
+      if (assignee) notices.push({ kind: 'assigned', ticketId: id, actorId: user.id });
     } else if (assigneeId && clientId !== row.client.id) {
       await this.assertAssignee(clientId, assigneeId);
     }
@@ -199,7 +199,7 @@ export class TicketsService {
         { statusId: status.id },
         transition(row, row.status.category, status.category, now),
       );
-      notices.push({ kind: 'statusChanged', ticketId: id });
+      notices.push({ kind: 'statusChanged', ticketId: id, actorId: user.id });
     }
 
     if (changes.length > 0) {
@@ -253,7 +253,12 @@ export class TicketsService {
       return created;
     });
     if (public_)
-      await this.notifier.notify({ kind: 'publicReply', ticketId: id, eventId: event.id });
+      await this.notifier.notify({
+        kind: 'publicReply',
+        ticketId: id,
+        eventId: event.id,
+        actorId: user.id,
+      });
     return this.get(user, id);
   }
 

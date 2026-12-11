@@ -113,7 +113,7 @@ export class PortalTicketsService {
       data: { ...input, clientId: user.clientId, requesterId: user.id, statusId: open.id },
       select: ticketSelect,
     });
-    await this.notifier.notify({ kind: 'opened', ticketId: row.id });
+    await this.notifier.notify({ kind: 'opened', ticketId: row.id, actorId: null });
     return toTicketView(row);
   }
 
@@ -157,7 +157,12 @@ export class PortalTicketsService {
       });
       return event.id;
     });
-    await this.notifier.notify({ kind: 'requesterReplied', ticketId: id, eventId });
+    await this.notifier.notify({
+      kind: 'requesterReplied',
+      ticketId: id,
+      eventId,
+      actorId: user.id,
+    });
     return this.get(user, id);
   }
 
@@ -192,7 +197,7 @@ export class PortalTicketsService {
         },
       }),
     ]);
-    await this.notifier.notify({ kind: 'statusChanged', ticketId: id });
+    await this.notifier.notify({ kind: 'statusChanged', ticketId: id, actorId: user.id });
     return this.get(user, id);
   }
 
@@ -243,7 +248,12 @@ export class PortalTicketsService {
         },
       }),
     ]);
-    await this.notifier.notify({ kind: 'reopened', ticketId: id });
+    await this.notifier.notify({
+      kind: 'reopened',
+      ticketId: id,
+      reason: input.reason,
+      actorId: user.id,
+    });
     return this.get(user, id);
   }
 

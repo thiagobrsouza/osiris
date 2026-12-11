@@ -81,3 +81,39 @@ export function passwordResetEmail(input: {
   );
   return { subject, text, html };
 }
+
+/** Chamados (H13, H15): protocolo [INC-n] no assunto para a resposta por e-mail. */
+export function ticketEmail(input: {
+  protocol: string;
+  ticketSubject: string;
+  headline: string;
+  name: string;
+  intro: string;
+  /** Mensagem citada (resposta, descrição ou motivo). */
+  quote?: string | null;
+  link: string;
+  linkLabel: string;
+}): RenderedEmail {
+  const subject = `[${input.protocol}] ${input.headline}: ${input.ticketSubject}`;
+  const text = [
+    `Olá, ${input.name}.`,
+    '',
+    input.intro,
+    ...(input.quote ? ['', ...input.quote.split('\n').map((line) => `> ${line}`)] : []),
+    '',
+    `${input.linkLabel}: ${input.link}`,
+  ].join('\n');
+  const quote = input.quote
+    ? `<blockquote style="margin:16px 0;padding:12px 16px;background:#f2f4f6;border-left:4px solid #0e4e41;border-radius:4px;white-space:pre-wrap">${escapeHtml(input.quote)}</blockquote>`
+    : '';
+  const html = layout(
+    subject,
+    `<p style="font-family:'Courier New',monospace;font-size:12px;color:#3e4947;margin:0 0 8px">${escapeHtml(input.protocol)}</p>
+<p style="font-size:16px;font-weight:600;margin:0 0 16px">${escapeHtml(input.ticketSubject)}</p>
+<p>Olá, ${escapeHtml(input.name)}.</p>
+<p>${escapeHtml(input.intro)}</p>
+${quote}
+${button(input.link, input.linkLabel)}`,
+  );
+  return { subject, text, html };
+}
