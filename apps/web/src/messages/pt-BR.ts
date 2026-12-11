@@ -981,6 +981,26 @@ export const messages = {
     saveAlerts: 'Salvar prazos',
     alertsSaved: 'Prazos salvos',
   },
+  securitySettings: {
+    title: 'Segurança',
+    description:
+      'Política de senha, tempo de sessão e bloqueio de login. Valem para todos os usuários a partir do próximo acesso ou troca de senha.',
+    forbiddenTitle: 'Acesso restrito',
+    forbiddenDescription: 'Só administradores ajustam a segurança.',
+    passwordTitle: 'Política de senha',
+    passwordMinLength: 'Tamanho mínimo da senha',
+    passwordHint: 'De 12 a 64 caracteres. Vale nas próximas definições e trocas de senha.',
+    sessionTitle: 'Sessão',
+    sessionIdleMinutes: 'Encerrar sessão após inatividade (minutos)',
+    sessionHint: 'De 5 a 1.440 minutos (24 horas).',
+    lockTitle: 'Bloqueio de login',
+    maxLoginAttempts: 'Tentativas erradas antes de bloquear',
+    attemptsHint: 'De 3 a 20 tentativas.',
+    lockMinutes: 'Duração do bloqueio (minutos)',
+    lockHint: 'De 1 a 1.440 minutos.',
+    save: 'Salvar segurança',
+    saved: 'Configurações de segurança salvas',
+  },
   ticketSettings: {
     title: 'Definições de fluxo de tickets',
     description:

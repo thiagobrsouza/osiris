@@ -30,3 +30,29 @@ export function parseSecuritySettings(value: unknown): SecuritySettings {
   const result = securitySettingsSchema.safeParse(value ?? {});
   return result.success ? result.data : DEFAULT_SECURITY_SETTINGS;
 }
+
+/** Entrada da tela (H20): a política exige senha mínima de 12 caracteres. */
+export const securityInputSchema = z
+  .object({
+    passwordMinLength: z
+      .number({ error: 'Informe um número.' })
+      .int('Use um número inteiro.')
+      .min(12, 'A senha mínima precisa ter pelo menos 12 caracteres.')
+      .max(64, 'Use no máximo 64 caracteres.'),
+    sessionIdleMinutes: z
+      .number({ error: 'Informe um número.' })
+      .int('Use um número inteiro.')
+      .min(5, 'Use pelo menos 5 minutos.')
+      .max(24 * 60, 'Use no máximo 1.440 minutos (24 horas).'),
+    maxLoginAttempts: z
+      .number({ error: 'Informe um número.' })
+      .int('Use um número inteiro.')
+      .min(3, 'Use pelo menos 3 tentativas.')
+      .max(20, 'Use no máximo 20 tentativas.'),
+    lockMinutes: z
+      .number({ error: 'Informe um número.' })
+      .int('Use um número inteiro.')
+      .min(1, 'Use pelo menos 1 minuto.')
+      .max(24 * 60, 'Use no máximo 1.440 minutos (24 horas).'),
+  })
+  .strict();
