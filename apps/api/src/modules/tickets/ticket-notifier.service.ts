@@ -15,6 +15,7 @@ export type TicketNotice = { ticketId: string; actorId: string | null } & (
   | { kind: 'assigned' }
   | { kind: 'reminder'; days: number }
   | { kind: 'autoClosed' }
+  | { kind: 'reopenExpired'; reopenDays: number }
 );
 
 interface Recipient {
@@ -141,6 +142,14 @@ export class TicketNotifier {
             'Encerramos o chamado por falta de retorno. Se ainda precisar de ajuda, reabra-o pelo portal dentro do prazo ou abra um novo chamado.',
           link: portalLink,
           linkLabel: 'Ver chamado',
+        });
+      case 'reopenExpired':
+        return this.mail(notice, ticket.requester, {
+          ...common,
+          headline: 'Chamado encerrado',
+          intro: `Recebemos sua resposta, mas este chamado foi fechado há mais de ${notice.reopenDays} dias e não pode ser reaberto. Se o problema continua, abra um novo chamado pelo portal.`,
+          link: `${base}/portal`,
+          linkLabel: 'Abrir novo chamado',
         });
       case 'assigned':
         return this.mail(notice, ticket.assignee, {

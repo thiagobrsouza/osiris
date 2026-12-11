@@ -26,6 +26,13 @@ import {
 /** O requisitante só vê respostas públicas, cobranças e avisos do sistema, nunca notas internas (H10). */
 const PUBLIC_EVENT_TYPES = ['REPLY', 'REMINDER', 'SYSTEM'] as const;
 
+/** Origem da ação do requisitante: tela (padrão) ou resposta por e-mail (H13, com dedupe). */
+export interface RequesterOrigin {
+  channel: 'WEB' | 'EMAIL';
+  emailMessageId?: string;
+}
+const WEB: RequesterOrigin = { channel: 'WEB' };
+
 export interface PortalTicketDetail extends TicketView {
   events: TicketEventView[];
   /** H12: até quando dá para reabrir (nulo se não está fechado). */
@@ -78,7 +85,7 @@ export class PortalTicketsService {
     };
   }
 
-  async get(user: AuthUser, id: string): Promise<PortalTicketDetail> {
+  async get(user: Pick<AuthUser, 'id'>, id: string): Promise<PortalTicketDetail> {
     const row = await this.findOwn(user, id);
     const [events, flow] = await Promise.all([
       this.prisma.ticketEvent.findMany({
@@ -118,7 +125,12 @@ export class PortalTicketsService {
   }
 
   /** H11: "Aguardando retorno" (ou Resolvido) volta para "Em atendimento". */
-  async reply(user: AuthUser, id: string, input: ReplyInput): Promise<PortalTicketDetail> {
+  async reply(
+    user: Pick<AuthUser, 'id'>,
+    id: string,
+    input: ReplyInput,
+    origin: RequesterOrigin = WEB,
+  ): Promise<PortalTicketDetail> {
     const row = await this.findOwn(user, id);
     if (row.status.category === 'CLOSED') {
       throw new UnprocessableEntityException({
@@ -131,7 +143,14 @@ export class PortalTicketsService {
     const target = back ? await this.statuses.first('IN_PROGRESS') : null;
     const eventId = await this.prisma.$transaction(async (tx) => {
       const event = await tx.ticketEvent.create({
-        data: { ticketId: id, authorId: user.id, type: 'REPLY', channel: 'WEB', body: input.body },
+        data: {
+          ticketId: id,
+          authorId: user.id,
+          type: 'REPLY',
+          channel: origin.channel,
+          emailMessageId: origin.emailMessageId,
+          body: input.body,
+        },
       });
       if (target) {
         await tx.ticketEvent.create({
@@ -202,7 +221,12 @@ export class PortalTicketsService {
   }
 
   /** H12: só dentro do prazo (padrão 7 dias); volta ao status inicial e avisa o analista. */
-  async reopen(user: AuthUser, id: string, input: ReopenInput): Promise<PortalTicketDetail> {
+  async reopen(
+    user: Pick<AuthUser, 'id'>,
+    id: string,
+    input: ReopenInput,
+    origin: RequesterOrigin = WEB,
+  ): Promise<PortalTicketDetail> {
     const row = await this.findOwn(user, id);
     if (row.status.category !== 'CLOSED') {
       throw new UnprocessableEntityException({
@@ -225,7 +249,11 @@ export class PortalTicketsService {
           ticketId: id,
           authorId: user.id,
           type: 'REPLY',
-          body: `Chamado reaberto. Motivo: ${input.reason}`,
+          channel: origin.channel,
+          emailMessageId: origin.emailMessageId,
+          // Por e-mail, a própria resposta é o motivo (H13).
+          body:
+            origin.channel === 'EMAIL' ? input.reason : `Chamado reaberto. Motivo: ${input.reason}`,
         },
       }),
       this.prisma.ticketEvent.create({
@@ -257,7 +285,7 @@ export class PortalTicketsService {
     return this.get(user, id);
   }
 
-  private async findOwn(user: AuthUser, id: string) {
+  private async findOwn(user: Pick<AuthUser, 'id'>, id: string) {
     const row = await this.prisma.ticket.findFirst({
       where: { id, requesterId: user.id },
       select: ticketSelect,

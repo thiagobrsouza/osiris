@@ -21,5 +21,6 @@ import { TicketsService } from './tickets.service';
     TicketStatusesService,
     TicketNotifier,
   ],
+  exports: [PortalTicketsService, TicketNotifier],
 })
 export class TicketsModule {}

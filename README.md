@@ -85,7 +85,7 @@ Todas estão documentadas em [`.env.example`](.env.example). O `run setup` cria 
 | `SESSION_SECRET` | Assinatura dos tokens CSRF |
 | `SEED_USER_PASSWORD` | Senha dos usuários de exemplo (só desenvolvimento) |
 | `SMTP_*` | Envio de e-mails (em dev, Mailpit) |
-| `IMAP_*` | Leitura das respostas aos chamados (vazio = desativado) |
+| `IMAP_*` | Caixa dedicada às respostas dos chamados, lida a cada 1 min: e-mails com `[INC-n]` no assunto vindos do requisitante entram no histórico (vazio = recebimento desativado; o envio continua) |
 | `DOMAIN`, `ACME_EMAIL` | Produção: domínio e e-mail do Let's Encrypt |
 
 A API não sobe se faltar ou estiver inválida alguma variável obrigatória, e mostra a lista do que corrigir.
