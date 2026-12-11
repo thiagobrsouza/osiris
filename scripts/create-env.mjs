@@ -32,9 +32,7 @@ const missing = example.filter((line) => {
   return name && !defined.has(name);
 });
 
-if (missing.length === 0) {
-  process.stdout.write('.env já existe e está completo.\n');
-} else {
+if (missing.length > 0) {
   const prefix = current.endsWith('\n') ? '' : '\n';
   appendFileSync(
     '.env',

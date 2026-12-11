@@ -83,10 +83,9 @@ function Test-Node {
 }
 
 function Initialize-Env {
-  if (-not (Test-Path '.env')) {
-    Write-Info 'Criando .env a partir de .env.example (com segredos gerados)'
-    Invoke-Checked 'node' @('scripts/create-env.mjs') 'Não foi possível criar o .env.'
-  }
+  # Cria o .env ou acrescenta as variáveis novas do .env.example (nunca altera valores existentes).
+  if (-not (Test-Path '.env')) { Write-Info 'Criando .env a partir de .env.example (com segredos gerados)' }
+  Invoke-Checked 'node' @('scripts/create-env.mjs') 'Não foi possível criar ou completar o .env.'
 }
 
 function Test-Deps {

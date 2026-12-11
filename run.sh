@@ -61,10 +61,9 @@ check_node() {
 }
 
 ensure_env() {
-  if [ ! -f .env ]; then
-    info "Criando .env a partir de .env.example (com segredos gerados)"
-    node scripts/create-env.mjs
-  fi
+  # Cria o .env ou acrescenta as variáveis novas do .env.example (nunca altera valores existentes).
+  [ -f .env ] || info "Criando .env a partir de .env.example (com segredos gerados)"
+  node scripts/create-env.mjs
 }
 
 ensure_deps() {
