@@ -367,3 +367,19 @@
   - Categoria em texto livre com sugestões das existentes; tags em minúsculas, sem repetição, até 10.
 - **Alternativas consideradas:** cadastro de categorias; sanitizar HTML no servidor (a spec pede exibição sanitizada).
 - **Consequências:** novas migrações devem manter a função `osiris_unaccent` e o trigger `kb_articles_search_trigger`.
+
+
+### ADR-038: Ajustes da Fase 10 (segurança, integrações e auditoria)
+- **Data:** 2026-12-11
+- **Status:** Aceita (aprovação do responsável ao fim da Fase 10)
+- **Contexto:** detalhes de configurações de segurança, tokens de API, auditoria, `admin:create` e OpenAPI não definidos nas specs.
+- **Decisão:**
+  - Configurações de segurança só para admin, com limites: senha mínima 12–64, sessão ociosa 5–1440 min, tentativas 3–20, bloqueio 1–1440 min; valem na hora e a mudança é auditada.
+  - Tokens de API: prefixo `osr_` (a lista mostra só o início), guardados como hash SHA-256, valor exibido uma única vez; expiração até o fim do dia escolhido (Brasília); revogação por `POST /v1/api-tokens/:id/revoke`; tela e gestão só para admin.
+  - Só rotas marcadas aceitam token: `read` = consultas (GET) de chamados, clientes, ativos e licenças; `tickets:write` = abrir, editar e comentar chamados. Nunca excluir. O token age como analista restrito aos clientes do token; eventos criados por token ficam sem autor.
+  - Uso de token na auditoria (H19): escritas sempre; leituras no máximo uma vez por minuto por token; caminho sem query string.
+  - Filtros da auditoria mostram só valores presentes no log; período por dia inteiro no fuso do navegador; 50 por página.
+  - `run admin:create` compila a API (`nest build`) e roda com node (mesmo caminho de produção via `docker compose exec`); reexecutar para admin pendente reenvia o convite; auditado como Sistema.
+  - OpenAPI gerado dos controllers e schemas zod, em `/api/docs/openapi.json`; em produção 401 sem login e 403 para não-admin.
+- **Alternativas consideradas:** auditar toda leitura por token (log inflado por monitoramento); executar `admin:create` com tsx (sem metadados de decorators, a injeção do Nest falha).
+- **Consequências:** novas rotas que devam aceitar token precisam de `@TokenScope`; o teste do OpenAPI falha se alguma rota ficar sem documentação.

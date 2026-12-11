@@ -93,7 +93,7 @@
 
 ## Fase 11: Entrega (PROMPT-INICIAL, Fase 5)
 
-- [ ] **T049** Dados de exemplo completos para demonstração · — · todas · `run setup` + `run dev` mostram o sistema populado.
+- [~] **T049** Dados de exemplo completos para demonstração · — · todas · `run setup` + `run dev` mostram o sistema populado.
 - [ ] **T050** Verificação final: todos os comandos da CLI, Docker do zero, README completo, critérios de aceite marcados em `02-funcionalidades.md`, relatório final · todas · T049 · relatório entregue.
 
 ## Fase 12: Desejáveis (só após a Fase 11)
