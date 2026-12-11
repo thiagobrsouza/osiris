@@ -322,3 +322,21 @@
   - Status de chamado: "Aberto" é o único inicial e só muda a cor; status com chamados só desativa; status usado no fluxo ou último ativo da etapa não sai.
 - **Alternativas consideradas:** dias somados como na tela (o encerramento padrão iria para 10 dias, contra a spec).
 - **Consequências:** o job (T034) compara cada etapa com a última interação; mudanças automáticas de status não reiniciam a contagem.
+
+
+### ADR-035: Ajustes da Fase 7 (inventário, alertas e dashboard)
+- **Data:** 2026-12-11
+- **Status:** Aceita (aprovação do responsável ao fim da Fase 7)
+- **Contexto:** pontos não detalhados nas specs durante catálogo, ativos, licenças, definições de alerta, job de vencimentos e dashboard.
+- **Decisão:**
+  - Patrimônio exibido com zeros à esquerda (`AST-0001`), como no design; o detalhe do ativo é página própria (não painel lateral).
+  - Excluir item do catálogo em uso devolve 422 com a lista de quem usa (`usedBy`, até 10 + "e mais N"); itens fora do escopo do usuário só entram na contagem.
+  - Ativo/licença com licenças vinculadas não troca de cliente; o responsável do ativo é requisitante do mesmo cliente; trocar o cliente do chamado desfaz o vínculo com o ativo.
+  - Ativos e licenças arquivados não recebem vínculos; licenças ganham arquivar/desarquivar e as situações "Vencida" e "Arquivada".
+  - Associação em lote é tudo-ou-nada (trava de linha); par já vinculado não consome instalação.
+  - SMTP/IMAP da tela sobrepõem o `.env` só quando "ativos"; senhas em `settings.secret_enc` (AES-256-GCM), nunca devolvidas; senha em branco mantém a guardada.
+  - Alertas: marcos registrados em `expiry_notices` (item + marco + data de vencimento; renovação recomeça). Quem entra direto na janela do reforço recebe só o reforço. Gerentes/analistas recebem só itens dos clientes associados; administradores e e-mails extras são opcionais. Item sem destinatário fica pendente. Job às 07:00 (Brasília).
+  - Dashboard: chamados dos últimos 30 dias por status em barras (nome, quantidade e %), no lugar da rosca; card de GMUD vazio até a Fase 8.
+  - Testes web: tempo limite de 15 s e espera de 3 s nos `findBy*` (fluxos longos com cobertura e API em paralelo).
+- **Alternativas consideradas:** rosca no gráfico (cor seria a única identidade das fatias); um aviso por item e destinatário (muitos e-mails).
+- **Consequências:** a Fase 8 alimenta o card de GMUD do dashboard.
