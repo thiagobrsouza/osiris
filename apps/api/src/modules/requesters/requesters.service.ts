@@ -64,11 +64,12 @@ function toView({ passwordHash: _hash, clientId, ...row }: Row): RequesterView {
  * Os módulos de chamados acrescentam a contagem aqui; com uso, a orientação é inativar.
  */
 export async function requesterUsage(prisma: PrismaService, userId: string): Promise<number> {
-  const [tickets, assets] = await prisma.$transaction([
+  const [tickets, assets, approvals] = await prisma.$transaction([
     prisma.ticket.count({ where: { requesterId: userId } }),
     prisma.asset.count({ where: { ownerId: userId } }),
+    prisma.change.count({ where: { approverId: userId } }),
   ]);
-  return tickets + assets;
+  return tickets + assets + approvals;
 }
 
 /** H07: requisitantes de um cliente, sempre dentro do escopo do usuário (404 fora dele). */

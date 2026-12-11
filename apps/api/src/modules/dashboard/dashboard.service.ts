@@ -11,6 +11,7 @@ import {
 } from '../../common/validation/dates';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ChangesService, type ChangeView } from '../changes/changes.service';
 import { protocol } from '../tickets/ticket-lifecycle';
 
 /** Período do gráfico de chamados (design: "Últimos 30 dias"). */
@@ -38,6 +39,13 @@ export interface DashboardView {
     expiryDate: string;
     daysLeft: number;
   }>;
+  /** H27: próximas GMUDs (não encerradas, janela ainda não terminou). */
+  changes: {
+    upcoming: ChangeView[];
+    pending: number;
+    week: number;
+    weekAwaiting: number;
+  };
   recentTickets: Array<{
     id: string;
     protocol: string;
@@ -55,6 +63,7 @@ export class DashboardService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly scopes: ClientScopeService,
+    private readonly changes: ChangesService,
   ) {}
 
   async view(user: AuthUser, now = new Date()): Promise<DashboardView> {
@@ -73,49 +82,59 @@ export class DashboardService {
     const since = new Date(now.getTime() - DASHBOARD_PERIOD_DAYS * 86_400_000);
     const activeCategories = { notIn: ['RESOLVED', 'CLOSED'] as Array<'RESOLVED' | 'CLOSED'> };
 
-    const [active, open, grouped, statuses, assetCount, licensesExpiring, expiring, recent] =
-      await Promise.all([
-        this.prisma.ticket.count({ where: { ...tickets, status: { category: activeCategories } } }),
-        this.prisma.ticket.count({ where: { ...tickets, status: { category: 'OPEN' } } }),
-        this.prisma.ticket.groupBy({
-          by: ['statusId'],
-          where: { ...tickets, createdAt: { gte: since } },
-          _count: { _all: true },
-        }),
-        this.prisma.ticketStatus.findMany({
-          select: { id: true, name: true, color: true, category: true },
-          orderBy: { position: 'asc' },
-        }),
-        this.prisma.asset.count({ where: { ...assets, archivedAt: null } }),
-        this.prisma.license.count({ where: { ...licenses, ...expiringWindow } }),
-        this.prisma.license.findMany({
-          where: { ...licenses, ...expiringWindow },
-          orderBy: [{ expiryDate: 'asc' }, { name: 'asc' }],
-          take: LIST_SIZE,
-          select: {
-            id: true,
-            name: true,
-            quantity: true,
-            expiryDate: true,
-            client: { select: { name: true } },
-            _count: { select: { assets: true } },
-          },
-        }),
-        this.prisma.ticket.findMany({
-          where: tickets,
-          orderBy: [{ updatedAt: 'desc' }, { number: 'desc' }],
-          take: LIST_SIZE,
-          select: {
-            id: true,
-            number: true,
-            subject: true,
-            updatedAt: true,
-            client: { select: { name: true } },
-            assignee: { select: { name: true } },
-            status: { select: { name: true, color: true, category: true } },
-          },
-        }),
-      ]);
+    const [
+      active,
+      open,
+      grouped,
+      statuses,
+      assetCount,
+      licensesExpiring,
+      expiring,
+      recent,
+      changes,
+    ] = await Promise.all([
+      this.prisma.ticket.count({ where: { ...tickets, status: { category: activeCategories } } }),
+      this.prisma.ticket.count({ where: { ...tickets, status: { category: 'OPEN' } } }),
+      this.prisma.ticket.groupBy({
+        by: ['statusId'],
+        where: { ...tickets, createdAt: { gte: since } },
+        _count: { _all: true },
+      }),
+      this.prisma.ticketStatus.findMany({
+        select: { id: true, name: true, color: true, category: true },
+        orderBy: { position: 'asc' },
+      }),
+      this.prisma.asset.count({ where: { ...assets, archivedAt: null } }),
+      this.prisma.license.count({ where: { ...licenses, ...expiringWindow } }),
+      this.prisma.license.findMany({
+        where: { ...licenses, ...expiringWindow },
+        orderBy: [{ expiryDate: 'asc' }, { name: 'asc' }],
+        take: LIST_SIZE,
+        select: {
+          id: true,
+          name: true,
+          quantity: true,
+          expiryDate: true,
+          client: { select: { name: true } },
+          _count: { select: { assets: true } },
+        },
+      }),
+      this.prisma.ticket.findMany({
+        where: tickets,
+        orderBy: [{ updatedAt: 'desc' }, { number: 'desc' }],
+        take: LIST_SIZE,
+        select: {
+          id: true,
+          number: true,
+          subject: true,
+          updatedAt: true,
+          client: { select: { name: true } },
+          assignee: { select: { name: true } },
+          status: { select: { name: true, color: true, category: true } },
+        },
+      }),
+      this.changes.upcoming(user, now, LIST_SIZE),
+    ]);
 
     const counts = new Map(grouped.map((g) => [g.statusId, g._count._all]));
     const byStatus = statuses
@@ -143,6 +162,12 @@ export class DashboardService {
           daysLeft: daysBetween(today, expiryDate),
         };
       }),
+      changes: {
+        upcoming: changes.items,
+        pending: changes.pending,
+        week: changes.week,
+        weekAwaiting: changes.weekAwaiting,
+      },
       recentTickets: recent.map((t) => ({
         id: t.id,
         protocol: protocol(t.number),

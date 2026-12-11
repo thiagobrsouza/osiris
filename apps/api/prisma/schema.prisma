@@ -72,6 +72,7 @@ model Client {
   tickets    Ticket[]
   assets     Asset[]
   licenses   License[]
+  changes    Change[]
 
   @@map("clients")
 }
@@ -114,6 +115,9 @@ model User {
   mfaRecoveryCodes MfaRecoveryCode[]
   requestedTickets Ticket[]          @relation("TicketRequester")
   assignedTickets  Ticket[]          @relation("TicketAssignee")
+  ownedChanges     Change[]          @relation("ChangeOwner")
+  approvalChanges  Change[]          @relation("ChangeApprover")
+  changeEvents     ChangeEvent[]     @relation("ChangeEventAuthor")
   ticketEvents     TicketEvent[]
   ownedAssets      Asset[]           @relation("AssetOwner")
 
@@ -289,11 +293,12 @@ model Ticket {
   createdAt               DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt               DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  client    Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  requester User          @relation("TicketRequester", fields: [requesterId], references: [id], onDelete: Restrict)
-  asset     Asset?        @relation(fields: [assetId], references: [id], onDelete: SetNull)
-  assignee  User?         @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
-  status    TicketStatus  @relation(fields: [statusId], references: [id], onDelete: Restrict)
+  client    Client         @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  changes   ChangeTicket[]
+  requester User           @relation("TicketRequester", fields: [requesterId], references: [id], onDelete: Restrict)
+  asset     Asset?         @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  assignee  User?          @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  status    TicketStatus   @relation(fields: [statusId], references: [id], onDelete: Restrict)
   events    TicketEvent[]
 
   @@index([clientId, lastActivityAt])
@@ -471,4 +476,84 @@ model ExpiryNotice {
 
   @@unique([itemType, itemId, mark, expiryDate])
   @@map("expiry_notices")
+}
+
+enum ChangeRisk {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ChangeStatus {
+  PLANNED
+  AWAITING_APPROVAL
+  APPROVED
+  EXECUTED
+  CANCELED
+}
+
+/// H27 / ADR-030: GMUD (mudança programada) de um cliente.
+model Change {
+  id                     String       @id @default(uuid(7)) @db.Uuid
+  /// Código GMUD-<number>.
+  number                 Int          @unique @default(autoincrement())
+  clientId               String       @map("client_id") @db.Uuid
+  ownerId                String       @map("owner_id") @db.Uuid
+  /// Requisitante do cliente que aprova (opcional).
+  approverId             String?      @map("approver_id") @db.Uuid
+  title                  String       @db.VarChar(200)
+  /// Descrição técnica com plano de retorno.
+  description            String
+  risk                   ChangeRisk
+  status                 ChangeStatus @default(PLANNED)
+  /// Exige aprovação do requisitante antes de executar.
+  approvalRequired       Boolean      @default(false) @map("approval_required")
+  startsAt               DateTime     @map("starts_at") @db.Timestamptz(3)
+  endsAt                 DateTime     @map("ends_at") @db.Timestamptz(3)
+  approvedAt             DateTime?    @map("approved_at") @db.Timestamptz(3)
+  /// Link de aprovação por e-mail: só o hash do token (uso único).
+  approvalTokenHash      String?      @unique @map("approval_token_hash")
+  approvalTokenExpiresAt DateTime?    @map("approval_token_expires_at") @db.Timestamptz(3)
+  createdAt              DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  client   Client         @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  owner    User           @relation("ChangeOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  approver User?          @relation("ChangeApprover", fields: [approverId], references: [id], onDelete: SetNull)
+  tickets  ChangeTicket[]
+  events   ChangeEvent[]
+
+  @@index([clientId])
+  @@index([status, startsAt])
+  @@map("changes")
+}
+
+model ChangeTicket {
+  changeId String @map("change_id") @db.Uuid
+  ticketId String @map("ticket_id") @db.Uuid
+
+  change Change @relation(fields: [changeId], references: [id], onDelete: Cascade)
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@id([changeId, ticketId])
+  @@index([ticketId])
+  @@map("change_tickets")
+}
+
+/// Histórico da GMUD (toda mudança de status, edição e vínculo).
+model ChangeEvent {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  changeId  String   @map("change_id") @db.Uuid
+  /// Nulo se o autor foi removido. Aprovação pelo link registra o requisitante.
+  authorId  String?  @map("author_id") @db.Uuid
+  action    String   @db.VarChar(40)
+  body      String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  change Change @relation(fields: [changeId], references: [id], onDelete: Cascade)
+  author User?  @relation("ChangeEventAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([changeId, createdAt])
+  @@map("change_events")
 }

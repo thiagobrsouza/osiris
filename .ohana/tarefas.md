@@ -76,8 +76,8 @@
 
 ## Fase 8: GMUD
 
-- [ ] **T042** GMUD: modelo, `GMUD-n`, transições, aprovação do requisitante (portal/link), chamados relacionados, histórico · H27 · T028 · testes de H27.
-- [ ] **T043** Telas de GMUD e aprovação no portal · H27 · T042 · conforme `gmuds_os_ris`.
+- [x] **T042** GMUD: modelo, `GMUD-n`, transições, aprovação do requisitante (portal/link), chamados relacionados, histórico · H27 · T028 · testes de H27. ✔ API /v1/changes: GMUD-n (título, cliente, analista do cliente, início<fim, risco, descrição com retorno), Planejada → Aguardando aprovação (requisitante do cliente recebe e-mail com link de uso único válido até o fim da janela) → Aprovada → Executada, ou Cancelada; recusa (portal ou link, motivo obrigatório) volta a Planejada e mantém a exigência; "Registrar aprovação" pelo analista; não executa sem aprovação; edição só em Planejada/Aguardando; chamados do mesmo cliente; histórico de tudo; totais e filtros; portal /v1/portal/changes; dashboard com próximas GMUDs; isolamento; 4 testes H27.
+- [~] **T043** Telas de GMUD e aprovação no portal · H27 · T042 · conforme `gmuds_os_ris`.
 
 ## Fase 9: Base de conhecimento
 

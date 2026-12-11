@@ -179,3 +179,41 @@ ${button(input.link, 'Abrir o Osiris')}`,
   );
   return { subject, text, html };
 }
+
+/** H27: pedido de aprovação de GMUD ao requisitante (link de uso único). */
+export function changeApprovalEmail(input: {
+  name: string;
+  code: string;
+  title: string;
+  client: string;
+  window: string;
+  risk: string;
+  owner: string;
+  link: string;
+}): RenderedEmail {
+  const subject = `[${input.code}] Aprovação solicitada: ${input.title}`;
+  const intro = `${input.owner} pede sua aprovação para uma mudança programada no ambiente de ${input.client}.`;
+  const text = [
+    `Olá, ${input.name}.`,
+    '',
+    intro,
+    '',
+    `Mudança: ${input.title}`,
+    `Execução: ${input.window}`,
+    `Risco: ${input.risk}`,
+    '',
+    `Aprovar ou recusar: ${input.link}`,
+    'Você também encontra o pedido no portal do Osiris.',
+  ].join('\n');
+  const html = layout(
+    subject,
+    `<p style="font-family:'Courier New',monospace;font-size:12px;color:#3e4947;margin:0 0 8px">${escapeHtml(input.code)}</p>
+<p style="font-size:16px;font-weight:600;margin:0 0 16px">${escapeHtml(input.title)}</p>
+<p>Olá, ${escapeHtml(input.name)}.</p>
+<p>${escapeHtml(intro)}</p>
+<p style="margin:16px 0"><strong>Execução:</strong> ${escapeHtml(input.window)}<br><strong>Risco:</strong> ${escapeHtml(input.risk)}</p>
+${button(input.link, 'Ver e responder')}
+<p style="font-size:12px;color:#3e4947">Você também encontra o pedido no portal do Osiris.</p>`,
+  );
+  return { subject, text, html };
+}

@@ -23,6 +23,7 @@ import { CatalogModule } from './modules/catalog/catalog.module';
 import { LicensesModule } from './modules/licenses/licenses.module';
 import { ExpiryAlertsModule } from './modules/expiry-alerts/expiry-alerts.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { ChangesModule } from './modules/changes/changes.module';
 import { InboundMailModule } from './modules/inbound-mail/inbound-mail.module';
 import { SystemModule } from './modules/system/system.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -96,6 +97,7 @@ export const LOG_REDACT_PATHS = [
     LicensesModule,
     ExpiryAlertsModule,
     DashboardModule,
+    ChangesModule,
     HealthModule,
     SystemModule,
   ],
