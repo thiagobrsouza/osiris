@@ -1,10 +1,11 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { BookMarked, Plus, Search } from 'lucide-react';
+import { BookMarked, KeyRound, Plus, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useToast } from '@/components/ui/toast';
 import { Button, buttonClasses } from '@/components/ui/button';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { SelectField, TextField } from '@/components/ui/field';
@@ -12,6 +13,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
 import { FilterTabs } from '@/components/ui/tabs';
 import type { CatalogItem } from '@/features/catalog/types';
+import { AssignLicensesDialog } from '@/features/licenses/assign-dialogs';
 import { useClientOptions } from '@/features/tickets/ticket-options';
 import { apiGet } from '@/lib/api';
 import { messages } from '@/messages/pt-BR';
@@ -48,6 +50,9 @@ export function AssetsPageView() {
   const [manufacturerId, setManufacturerId] = useState('');
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
+  const [selected, setSelected] = useState<Map<string, AssetView>>(new Map());
+  const [linking, setLinking] = useState(false);
+  const toast = useToast();
   const clients = useClientOptions();
   const types = useCatalogList('types');
   const makers = useCatalogList('manufacturers');
@@ -78,7 +83,38 @@ export function AssetsPageView() {
   };
   const all = { value: '', label: t.all };
 
+  const toggle = (row: AssetView) =>
+    setSelected((current) => {
+      const next = new Map(current);
+      if (next.has(row.id)) next.delete(row.id);
+      else next.set(row.id, row);
+      return next;
+    });
+  const chosen = [...selected.values()];
+  const openLink = () => {
+    if (new Set(chosen.map((a) => a.client.id)).size > 1) {
+      toast({ title: t.mixedClients, tone: 'danger' });
+      return;
+    }
+    setLinking(true);
+  };
+
   const columns: Column<AssetView>[] = [
+    {
+      key: 'select',
+      header: t.colSelect,
+      cell: (r) => (
+        <input
+          type="checkbox"
+          className="size-4 accent-primary"
+          aria-label={t.selectAsset(r.code)}
+          checked={selected.has(r.id)}
+          disabled={r.archivedAt !== null}
+          onClick={(e) => e.stopPropagation()}
+          onChange={() => toggle(r)}
+        />
+      ),
+    },
     {
       key: 'code',
       header: t.colCode,
@@ -196,6 +232,26 @@ export function AssetsPageView() {
       {query.data && (
         <p className="text-body-sm text-on-surface-variant">{t.count(query.data.total)}</p>
       )}
+      {selected.size > 0 && (
+        <div
+          role="region"
+          aria-label={t.selected(selected.size)}
+          className="flex flex-wrap items-center gap-3 rounded-card bg-secondary-container px-4 py-2 text-on-secondary-container"
+        >
+          <span className="text-label-lg">{t.selected(selected.size)}</span>
+          <Button size="sm" variant="ghost" onClick={() => setSelected(new Map())}>
+            {t.clearSelection}
+          </Button>
+          <Button
+            size="sm"
+            className="ml-auto"
+            onClick={openLink}
+            icon={<KeyRound size={16} aria-hidden />}
+          >
+            {t.linkLicenses}
+          </Button>
+        </div>
+      )}
       <DataTable
         caption={t.caption}
         columns={columns}
@@ -215,6 +271,13 @@ export function AssetsPageView() {
           onPageChange={setPage}
         />
       )}
+      <AssignLicensesDialog
+        assetIds={chosen.map((a) => a.id)}
+        clientId={chosen[0]?.client.id ?? ''}
+        open={linking}
+        onOpenChange={setLinking}
+        onDone={() => setSelected(new Map())}
+      />
       <AssetFormDialog
         asset={null}
         open={creating}

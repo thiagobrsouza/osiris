@@ -20,6 +20,7 @@ import { PrivacyModule } from './modules/privacy/privacy.module';
 import { TicketsModule } from './modules/tickets/tickets.module';
 import { AssetsModule } from './modules/assets/assets.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
+import { LicensesModule } from './modules/licenses/licenses.module';
 import { InboundMailModule } from './modules/inbound-mail/inbound-mail.module';
 import { SystemModule } from './modules/system/system.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -90,6 +91,7 @@ export const LOG_REDACT_PATHS = [
     InboundMailModule,
     CatalogModule,
     AssetsModule,
+    LicensesModule,
     HealthModule,
     SystemModule,
   ],

@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, ArchiveRestore, ArrowLeft, Pencil, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, KeyRound, Pencil, Trash2, Unlink } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -9,8 +9,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable } from '@/components/ui/data-table';
+import { IconButton } from '@/components/ui/icon-button';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { useToast } from '@/components/ui/toast';
+import { AssignLicensesDialog } from '@/features/licenses/assign-dialogs';
+import { LICENSES_QUERY_KEY } from '@/features/licenses/types';
 import { ApiError, apiDelete, apiGet, apiPost } from '@/lib/api';
 import { useMe } from '@/lib/session';
 import { messages } from '@/messages/pt-BR';
@@ -27,6 +30,7 @@ export function AssetDetail({ id }: { id: string }) {
   const toast = useToast();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
+  const [linking, setLinking] = useState(false);
   const key = [...ASSETS_QUERY_KEY, 'detail', id];
   const query = useQuery({ queryKey: key, queryFn: () => apiGet<Detail>(`/v1/assets/${id}`) });
   const canDelete = me.data?.permissions.includes('inventory:delete') ?? false;
@@ -49,6 +53,19 @@ export function AssetDetail({ id }: { id: string }) {
       queryClient.setQueryData(key, saved);
       await queryClient.invalidateQueries({ queryKey: ASSETS_QUERY_KEY });
       toast({ title: archived ? t.unarchived : t.archived, tone: 'success' });
+    } catch (err) {
+      toast({
+        title: err instanceof ApiError ? err.message : messages.common.errorDescription,
+        tone: 'danger',
+      });
+    }
+  };
+  const unassign = async (licenseId: string) => {
+    try {
+      await apiDelete(`/v1/licenses/${licenseId}/assets/${id}`);
+      await queryClient.invalidateQueries({ queryKey: ASSETS_QUERY_KEY });
+      await queryClient.invalidateQueries({ queryKey: LICENSES_QUERY_KEY });
+      toast({ title: messages.licenses.unassigned, tone: 'success' });
     } catch (err) {
       toast({
         title: err instanceof ApiError ? err.message : messages.common.errorDescription,
@@ -159,7 +176,21 @@ export function AssetDetail({ id }: { id: string }) {
           </dl>
         </Card>
         <Card className="min-w-0 self-start">
-          <CardHeader title={t.linkedLicenses} />
+          <CardHeader
+            title={t.linkedLicenses}
+            actions={
+              !archived && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setLinking(true)}
+                  icon={<KeyRound size={16} aria-hidden />}
+                >
+                  {t.linkLicense}
+                </Button>
+              )
+            }
+          />
           <DataTable
             caption={t.linkedLicenses}
             columns={[
@@ -174,6 +205,19 @@ export function AssetDetail({ id }: { id: string }) {
                 cell: (l) => <span className="font-mono text-mono-sm">{l.serialKey ?? '—'}</span>,
               },
               { key: 'expiry', header: t.colExpiry, cell: (l) => formatDate(l.expiryDate) },
+              {
+                key: 'actions',
+                header: t.colActions,
+                align: 'right',
+                cell: (l) => (
+                  <IconButton
+                    label={messages.licenses.unassign(l.name)}
+                    onClick={() => void unassign(l.id)}
+                  >
+                    <Unlink size={16} aria-hidden />
+                  </IconButton>
+                ),
+              },
             ]}
             rows={asset.licenses}
             getRowKey={(l) => l.id}
@@ -181,6 +225,12 @@ export function AssetDetail({ id }: { id: string }) {
           />
         </Card>
       </div>
+      <AssignLicensesDialog
+        assetIds={[asset.id]}
+        clientId={asset.client.id}
+        open={linking}
+        onOpenChange={setLinking}
+      />
       <AssetFormDialog
         asset={asset}
         open={editing}
