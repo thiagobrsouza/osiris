@@ -18,6 +18,7 @@ import { ClientsModule } from './modules/clients/clients.module';
 import { RequestersModule } from './modules/requesters/requesters.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
 import { TicketsModule } from './modules/tickets/tickets.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
 import { InboundMailModule } from './modules/inbound-mail/inbound-mail.module';
 import { SystemModule } from './modules/system/system.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -86,6 +87,7 @@ export const LOG_REDACT_PATHS = [
     PrivacyModule,
     TicketsModule,
     InboundMailModule,
+    CatalogModule,
     HealthModule,
     SystemModule,
   ],

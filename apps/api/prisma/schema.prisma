@@ -70,6 +70,8 @@ model Client {
   requesters User[]       @relation("ClientRequesters")
   analysts   UserClient[]
   tickets    Ticket[]
+  assets     Asset[]
+  licenses   License[]
 
   @@map("clients")
 }
@@ -113,6 +115,7 @@ model User {
   requestedTickets Ticket[]          @relation("TicketRequester")
   assignedTickets  Ticket[]          @relation("TicketAssignee")
   ticketEvents     TicketEvent[]
+  ownedAssets      Asset[]           @relation("AssetOwner")
 
   @@index([role, status])
   @@index([clientId])
@@ -266,7 +269,7 @@ model Ticket {
   requesterId             String         @map("requester_id") @db.Uuid
   assigneeId              String?        @map("assignee_id") @db.Uuid
   statusId                String         @map("status_id") @db.Uuid
-  /// Ativo vinculado (FK criada com o inventário, Fase 7).
+  /// Ativo vinculado (opcional, do mesmo cliente).
   assetId                 String?        @map("asset_id") @db.Uuid
   subject                 String         @db.VarChar(200)
   description             String
@@ -288,6 +291,7 @@ model Ticket {
 
   client    Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
   requester User          @relation("TicketRequester", fields: [requesterId], references: [id], onDelete: Restrict)
+  asset     Asset?        @relation(fields: [assetId], references: [id], onDelete: SetNull)
   assignee  User?         @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
   status    TicketStatus  @relation(fields: [statusId], references: [id], onDelete: Restrict)
   events    TicketEvent[]
@@ -296,6 +300,7 @@ model Ticket {
   @@index([requesterId, lastActivityAt])
   @@index([assigneeId])
   @@index([statusId])
+  @@index([assetId])
   @@map("tickets")
 }
 
@@ -319,4 +324,127 @@ model TicketEvent {
 
   @@index([ticketId, createdAt])
   @@map("ticket_events")
+}
+
+// ---------------------------------------------------------------------------
+// Inventário (spec 06, ADR-018, ADR-031). Catálogo é global; ativos e licenças, por cliente.
+// ---------------------------------------------------------------------------
+
+enum AssetStatus {
+  IN_OPERATION
+  MAINTENANCE
+}
+
+model AssetType {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String   @unique @db.VarChar(80)
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  models AssetModel[]
+
+  @@map("asset_types")
+}
+
+model Manufacturer {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String   @unique @db.VarChar(80)
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  models AssetModel[]
+
+  @@map("manufacturers")
+}
+
+/// Modelo: nome único por fabricante; o tipo dá a categoria do ativo.
+model AssetModel {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  name           String   @db.VarChar(120)
+  manufacturerId String   @map("manufacturer_id") @db.Uuid
+  typeId         String   @map("type_id") @db.Uuid
+  notes          String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  manufacturer Manufacturer @relation(fields: [manufacturerId], references: [id], onDelete: Restrict)
+  type         AssetType    @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  assets       Asset[]
+  licenses     License[]
+
+  @@unique([manufacturerId, name])
+  @@index([typeId])
+  @@map("asset_models")
+}
+
+model Asset {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  /// Patrimônio AST-<n>.
+  number     Int         @unique @default(autoincrement())
+  clientId   String      @map("client_id") @db.Uuid
+  modelId    String      @map("model_id") @db.Uuid
+  /// Requisitante responsável (do mesmo cliente), opcional.
+  ownerId    String?     @map("owner_id") @db.Uuid
+  name       String      @db.VarChar(120)
+  serial     String?     @db.VarChar(120)
+  status     AssetStatus @default(IN_OPERATION)
+  entryDate  DateTime    @map("entry_date") @db.Date
+  /// Garantia / expiração.
+  expiryDate DateTime?   @map("expiry_date") @db.Date
+  notes      String?
+  archivedAt DateTime?   @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  client   Client         @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  model    AssetModel     @relation(fields: [modelId], references: [id], onDelete: Restrict)
+  owner    User?          @relation("AssetOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  licenses AssetLicense[]
+  tickets  Ticket[]
+
+  @@index([clientId, archivedAt])
+  @@index([modelId])
+  @@index([expiryDate])
+  @@map("assets")
+}
+
+model License {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  clientId   String    @map("client_id") @db.Uuid
+  modelId    String    @map("model_id") @db.Uuid
+  name       String    @db.VarChar(160)
+  /// Chave, serial ou contrato.
+  serialKey  String?   @map("serial_key") @db.VarChar(200)
+  quantity   Int
+  entryDate  DateTime  @map("entry_date") @db.Date
+  expiryDate DateTime? @map("expiry_date") @db.Date
+  notes      String?
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  client Client         @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  model  AssetModel     @relation(fields: [modelId], references: [id], onDelete: Restrict)
+  assets AssetLicense[]
+
+  @@index([clientId, archivedAt])
+  @@index([modelId])
+  @@index([expiryDate])
+  @@map("licenses")
+}
+
+/// Cada associação consome 1 unidade da licença (ADR-018).
+model AssetLicense {
+  assetId   String   @map("asset_id") @db.Uuid
+  licenseId String   @map("license_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  asset   Asset   @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  license License @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+
+  @@id([assetId, licenseId])
+  @@index([licenseId])
+  @@map("asset_licenses")
 }

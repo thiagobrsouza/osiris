@@ -58,8 +58,12 @@ function toView({ _count, extraInfo, ...row }: ClientRow): ClientView {
  * Cada módulo novo acrescenta sua contagem aqui; com uso, a orientação é arquivar.
  */
 export async function clientUsage(prisma: PrismaService, clientId: string): Promise<number> {
-  // Ativos e licenças entram na Fase 7.
-  return prisma.ticket.count({ where: { clientId } });
+  const [tickets, assets, licenses] = await prisma.$transaction([
+    prisma.ticket.count({ where: { clientId } }),
+    prisma.asset.count({ where: { clientId } }),
+    prisma.license.count({ where: { clientId } }),
+  ]);
+  return tickets + assets + licenses;
 }
 
 /** H06: clientes, sempre filtrados pelo escopo do usuário (404 fora dele). */

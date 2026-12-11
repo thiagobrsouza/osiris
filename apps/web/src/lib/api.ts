@@ -11,6 +11,8 @@ export class ApiError extends Error {
     public readonly code: string,
     message: string,
     public readonly fields: ApiFieldError[] = [],
+    /** Itens que impedem a exclusão (H22). */
+    public readonly usedBy: string[] = [],
   ) {
     super(message);
     this.name = 'ApiError';
@@ -56,12 +58,14 @@ export async function apiRequest<T>(method: Method, path: string, body?: unknown
       code?: string;
       message?: string;
       fields?: ApiFieldError[];
+      usedBy?: string[];
     } | null;
     throw new ApiError(
       response.status,
       problem?.code ?? 'HTTP_ERROR',
       problem?.message ?? `Erro ${response.status}`,
       problem?.fields ?? [],
+      problem?.usedBy ?? [],
     );
   }
   if (response.status === 204) return undefined as T;

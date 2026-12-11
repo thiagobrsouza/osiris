@@ -18,6 +18,8 @@ export interface Problem {
   code: string;
   message: string;
   fields?: ProblemField[];
+  /** Itens que impedem a exclusão (ex.: H22), já em texto para exibir. */
+  usedBy?: string[];
 }
 
 const DEFAULT_CODES: Record<number, string> = {
@@ -48,6 +50,7 @@ export function toProblem(exception: unknown): Problem {
       message,
     };
     if (Array.isArray(data.fields)) problem.fields = data.fields as ProblemField[];
+    if (Array.isArray(data.usedBy)) problem.usedBy = data.usedBy as string[];
     return problem;
   }
   return {
