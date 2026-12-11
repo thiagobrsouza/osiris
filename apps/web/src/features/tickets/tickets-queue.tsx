@@ -16,7 +16,6 @@ import { messages } from '@/messages/pt-BR';
 import { NewTicketDialog } from './new-ticket-dialog';
 import { PriorityBadge, TicketStatusBadge } from './ticket-badges';
 import {
-  formatDateTime,
   formatDuration,
   PRIORITIES,
   TICKETS_QUERY_KEY,
@@ -93,12 +92,7 @@ export function TicketsQueue() {
       key: 'subject',
       header: t.colSubject,
       cell: (r) => (
-        <div className="flex max-w-80 flex-col">
-          <span className="font-medium text-on-surface">{r.subject}</span>
-          <span className="text-body-sm text-on-surface-variant">
-            {t.colUpdated}: {formatDateTime(r.lastActivityAt)}
-          </span>
-        </div>
+        <span className="block max-w-80 min-w-40 font-medium text-on-surface">{r.subject}</span>
       ),
     },
     {

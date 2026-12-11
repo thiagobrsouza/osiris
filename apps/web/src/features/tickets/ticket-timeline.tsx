@@ -16,13 +16,17 @@ export function TicketTimeline({
   events,
   viewerId,
   ownLabel,
+  hideEmpty = false,
 }: {
   events: readonly TicketEvent[];
   /** Mensagens de quem está vendo ficam destacadas à direita. */
   viewerId?: string;
   ownLabel?: string;
+  /** No portal a descrição já aparece acima: sem aviso de histórico vazio. */
+  hideEmpty?: boolean;
 }) {
   if (events.length === 0) {
+    if (hideEmpty) return null;
     return <p className="text-body-md text-on-surface-variant">{t.emptyHistory}</p>;
   }
   return (
