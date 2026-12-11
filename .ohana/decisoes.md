@@ -310,3 +310,15 @@
 - **Alternativas consideradas:** admin inicial por variáveis de ambiente com senha (expõe a senha no ambiente).
 - **Consequências:** produção depende do SMTP configurado para o primeiro acesso.
 
+
+### ADR-034: Ajustes das Fases 4 e 5 e contagem do fluxo automático
+- **Data:** 2026-12-11
+- **Status:** Aceita (ajustes das Fases 4 e 5 aprovados pelo responsável); contagem do fluxo a confirmar no fim da Fase 6
+- **Contexto:** pontos não detalhados nas specs durante clientes, requisitantes e chamados; a tela "Definições de tickets" soma os dias das etapas ("Total: 10 dias"), enquanto H17 fala em "7 dias sem interação" para encerrar.
+- **Decisão:**
+  - Fase 4: excluir cliente leva os requisitantes; quem cadastra o cliente fica associado; "arquivar requisitante" = inativar; anonimização de interno só depois de inativo/arquivado.
+  - Fase 5: reabertura volta a "Aberto" com o motivo no histórico; resposta do requisitante a chamado Resolvido volta a "Em atendimento" e reinicia o relógio; ativo vinculado entra na Fase 7; sem "SLA em risco" (não há SLA na spec).
+  - Fluxo automático: os dias de cada etapa contam desde a última interação no chamado (não se somam). Padrão 1, 2 e 7 dias, como em H17; o encerramento precisa de mais dias que a cobrança. O resumo mostra os dias de cada etapa, sem "Total".
+  - Status de chamado: "Aberto" é o único inicial e só muda a cor; status com chamados só desativa; status usado no fluxo ou último ativo da etapa não sai.
+- **Alternativas consideradas:** dias somados como na tela (o encerramento padrão iria para 10 dias, contra a spec).
+- **Consequências:** o job (T034) compara cada etapa com a última interação; mudanças automáticas de status não reiniciam a contagem.

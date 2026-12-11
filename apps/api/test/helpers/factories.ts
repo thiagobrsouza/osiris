@@ -81,6 +81,7 @@ export function withCsrf({ agent, csrf }: LoggedAgent) {
     get: (path: string) => agent.get(path),
     post: (path: string) => agent.post(path).set('X-CSRF-Token', csrf),
     patch: (path: string) => agent.patch(path).set('X-CSRF-Token', csrf),
+    put: (path: string) => agent.put(path).set('X-CSRF-Token', csrf),
     delete: (path: string) => agent.delete(path).set('X-CSRF-Token', csrf),
   };
 }

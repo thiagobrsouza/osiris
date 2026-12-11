@@ -10,7 +10,14 @@ export function SettingsRedirect() {
   const { data } = useMe();
   const router = useRouter();
   useEffect(() => {
-    if (data) router.replace(data.user.role === 'ADMIN' ? '/settings/users' : '/profile');
+    if (data)
+      router.replace(
+        data.user.role === 'ADMIN'
+          ? '/settings/users'
+          : data.user.role === 'MANAGER'
+            ? '/settings/tickets'
+            : '/profile',
+      );
   }, [data, router]);
   return <LoadingState />;
 }

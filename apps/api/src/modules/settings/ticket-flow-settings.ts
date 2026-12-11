@@ -3,12 +3,26 @@ import type { TicketStatusCategory } from '../../generated/prisma/client';
 
 export const TICKET_FLOW_SETTING_KEY = 'ticketFlow';
 
+const days = (value: number) =>
+  z
+    .number({ error: 'Informe um número inteiro de dias.' })
+    .int('Use um número inteiro de dias.')
+    .min(1, 'Use pelo menos 1 dia.')
+    .max(90, 'Use no máximo 90 dias.')
+    .default(value);
+const statusId = z.uuid('Status inválido.').nullable().default(null);
+
 /**
- * Fluxo de chamados (ADR-029). Nesta fase só o prazo de reabertura (H12);
- * as etapas automáticas por inatividade entram na Fase 6.
+ * Fluxo de chamados (ADR-029, H17/H18). Dias contados desde a última interação; status nulo
+ * usa o padrão da categoria. Reabertura pelo requisitante em até `reopenDays`.
  */
 export const ticketFlowSettingsSchema = z.object({
-  reopenDays: z.number().int().min(0).max(90).default(7),
+  reopenDays: days(7),
+  firstTransition: z.object({ days: days(1), statusId }).prefault({}),
+  noResponse: z.object({ days: days(2), statusId }).prefault({}),
+  autoClose: z
+    .object({ days: days(7), statusId, notifyRequester: z.boolean().default(true) })
+    .prefault({}),
 });
 
 export type TicketFlowSettings = z.infer<typeof ticketFlowSettingsSchema>;
