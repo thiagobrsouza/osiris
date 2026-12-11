@@ -118,6 +118,8 @@ model User {
   ownedChanges     Change[]          @relation("ChangeOwner")
   approvalChanges  Change[]          @relation("ChangeApprover")
   changeEvents     ChangeEvent[]     @relation("ChangeEventAuthor")
+  kbArticles       KbArticle[]       @relation("KbAuthor")
+  kbEdits          KbArticle[]       @relation("KbEditor")
   ticketEvents     TicketEvent[]
   ownedAssets      Asset[]           @relation("AssetOwner")
 
@@ -556,4 +558,27 @@ model ChangeEvent {
 
   @@index([changeId, createdAt])
   @@map("change_events")
+}
+
+/// H26 / ADR-030: artigo da base de conhecimento (uso interno).
+model KbArticle {
+  id          String                   @id @default(uuid(7)) @db.Uuid
+  title       String                   @db.VarChar(200)
+  /// Markdown; a tela exibe sanitizado (sem HTML bruto nem scripts).
+  contentMd   String                   @map("content_md")
+  category    String                   @db.VarChar(80)
+  tags        String[]                 @default([])
+  authorId    String?                  @map("author_id") @db.Uuid
+  updatedById String?                  @map("updated_by_id") @db.Uuid
+  /// Busca em português sem acentos; mantida por trigger (ver migração "knowledge_base").
+  search      Unsupported("tsvector")?
+  createdAt   DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  author    User? @relation("KbAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  updatedBy User? @relation("KbEditor", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([search], type: Gin)
+  @@index([category])
+  @@map("kb_articles")
 }

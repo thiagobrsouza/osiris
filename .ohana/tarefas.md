@@ -81,7 +81,7 @@
 
 ## Fase 9: Base de conhecimento
 
-- [~] **T044** KB: API com busca full-text em português, Markdown sanitizado + telas · H26 · T014 · testes de H26 (busca e sanitização).
+- [x] **T044** KB: API com busca full-text em português, Markdown sanitizado + telas · H26 · T014 · testes de H26 (busca e sanitização). ✔ API /v1/kb (internos; só gerente/admin excluem): título, Markdown, categoria livre e até 10 tags; busca full-text em português sem acentos (unaccent + tsvector com pesos título > categoria/tags > conteúdo, mantido por trigger, índice GIN), por prefixo, todas as palavras, ordenada por relevância; filtros por categoria e tag; autor e quem editou; auditado. Telas /kb (busca, categorias, tags), artigo e editor com prévia; Markdown exibido com react-markdown sem HTML bruto e só links http(s)/mailto. 2 testes de API + 2 unitários + 4 de tela.
 
 ## Fase 10: Segurança, integrações e auditoria
 
