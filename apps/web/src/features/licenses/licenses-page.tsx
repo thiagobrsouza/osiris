@@ -44,13 +44,16 @@ export function LicensesPageView() {
   const clients = useClientOptions();
   const canDelete = me.data?.permissions.includes('inventory:delete') ?? false;
 
+  // Só volta à página 1 quando a busca muda de fato (não ao abrir a tela).
   useEffect(() => {
+    const next = search.trim();
+    if (next === debounced) return;
     const timer = setTimeout(() => {
-      setDebounced(search.trim());
+      setDebounced(next);
       setPage(1);
     }, 300);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, debounced]);
 
   const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
   if (tab !== 'all') params.set('situation', tab);
