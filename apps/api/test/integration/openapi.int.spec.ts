@@ -12,7 +12,7 @@ type Operation = {
   description?: string;
   security?: Array<Record<string, string[]>>;
   requestBody?: {
-    content: { 'application/json': { schema: { properties?: Record<string, unknown> } } };
+    content: Record<string, { schema: { properties?: Record<string, unknown> } }>;
   };
   parameters?: Array<{ name: string; in: string }>;
   'x-token-scope'?: string;
@@ -51,8 +51,12 @@ describe('T048: OpenAPI completo; em produção só para admin', () => {
 
     const kbCreate = doc.paths['/api/v1/kb']!.post!;
     expect(
-      Object.keys(kbCreate.requestBody!.content['application/json'].schema.properties!),
+      Object.keys(kbCreate.requestBody!.content['application/json']!.schema.properties!),
     ).toEqual(expect.arrayContaining(['title', 'contentMd', 'category', 'tags']));
+    const upload = doc.paths['/api/v1/imports/requesters']!.post!;
+    expect(upload.requestBody!.content['multipart/form-data']!.schema.properties).toEqual({
+      file: { type: 'string', format: 'binary' },
+    });
     expect(doc.paths['/api/v1/kb']!.get!.parameters!.map((p) => p.name)).toEqual(
       expect.arrayContaining(['search', 'category', 'tag', 'page', 'pageSize']),
     );

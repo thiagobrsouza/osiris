@@ -31,6 +31,8 @@ export interface RouteInfo {
   tokenScope: ApiTokenScope | null;
   body: z.ZodType | null;
   query: z.ZodType | null;
+  /** Recebe arquivo (multipart, campo `file`). */
+  upload: boolean;
 }
 
 const asArray = (value: unknown): string[] =>
@@ -78,6 +80,7 @@ export function discoverRoutes(app: INestApplication): RouteInfo[] {
               tokenScope: meta<ApiTokenScope>(TOKEN_SCOPE) ?? null,
               body: schemaFor(RouteParamtypes.BODY),
               query: schemaFor(RouteParamtypes.QUERY),
+              upload: Object.keys(args).some((key) => key.startsWith(`${RouteParamtypes.FILE}:`)),
             });
           }
         }
@@ -146,6 +149,20 @@ export function buildOpenApi(app: INestApplication): OpenAPIObject {
       : [{ session: [] }, ...(tokenOk ? [{ apiToken: [] }] : [])];
     if (tokenOk)
       (operation as unknown as Record<string, unknown>)['x-token-scope'] = route.tokenScope;
+    if (route.upload) {
+      operation.requestBody = {
+        required: true,
+        content: {
+          'multipart/form-data': {
+            schema: {
+              type: 'object',
+              required: ['file'],
+              properties: { file: { type: 'string', format: 'binary' } },
+            },
+          },
+        },
+      };
+    }
     if (route.body) {
       operation.requestBody = {
         required: true,

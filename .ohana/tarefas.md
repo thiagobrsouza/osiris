@@ -98,7 +98,7 @@
 
 ## Fase 12: Desejáveis (só após a Fase 11)
 
-- [~] **T051** Importação CSV/XLSX de clientes e requisitantes (tela + `run import`) · H31 · T050.
+- [x] **T051** Importação CSV/XLSX de clientes e requisitantes (tela + `run import`) · H31 · T050. ✔ Importação CSV/XLSX de clientes e requisitantes: API multipart /v1/imports/{clients,requesters} (até 2 MB/1000 linhas, CSV ; ou , em UTF-8 ou Windows-1252, XLSX via read-excel-file MIT), linha a linha com relatório das recusadas, escopo de clientes, convite aos requisitantes; run import (como Sistema, caminho relativo à pasta de chamada); tela Clientes › Importar; OpenAPI documenta o upload. Testes: 2 unit, 3 integração, 2 web.
 - [ ] **T052** Relatórios de chamados + "Gerar planilha" · H30 · T050.
 - [ ] **T053** Painel de plantão · H29 · T050.
 - [ ] **T054** Integração Zabbix · H28 · T050.

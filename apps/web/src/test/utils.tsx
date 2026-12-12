@@ -41,7 +41,7 @@ export function mockApi(routes: Record<string, Handler | Handler[]>) {
     const queue = queues.get(key);
     if (!queue || queue.length === 0) throw new Error(`Rota não simulada: ${key}`);
     const handler = queue.length > 1 ? queue.shift()! : queue[0]!;
-    const body = init?.body ? JSON.parse(init.body as string) : undefined;
+    const body = parseBody(init?.body);
     const response = typeof handler === 'function' ? handler(body) : handler;
     const status = response.status ?? 200;
     return new Response(status === 204 ? null : JSON.stringify(response.body ?? {}), {
@@ -57,7 +57,13 @@ export function lastBody(fetchMock: ReturnType<typeof mockApi>, key: string): un
   const call = [...fetchMock.mock.calls].reverse().find(([input, init]) => {
     return `${init?.method ?? 'GET'} ${String(input).replace(/^\/api/, '')}` === key;
   });
-  return call?.[1]?.body ? JSON.parse(call[1].body as string) : undefined;
+  return parseBody(call?.[1]?.body);
+}
+
+/** JSON vira objeto; FormData (upload) segue como está. */
+function parseBody(body: BodyInit | null | undefined): unknown {
+  if (!body) return undefined;
+  return body instanceof FormData ? body : JSON.parse(body as string);
 }
 
 export const sampleUser = {

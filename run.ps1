@@ -12,6 +12,8 @@ param(
 
 # Falhas são detectadas pelo código de saída ($LASTEXITCODE): stderr de ferramentas não é erro.
 $ErrorActionPreference = 'Continue'
+# Pasta de onde o comando foi chamado (caminhos relativos do `import`).
+$CallerDir = (Get-Location).Path
 Set-Location -LiteralPath $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
@@ -115,6 +117,8 @@ Osiris: comandos disponíveis
   build   Gera os artefatos de produção e as imagens Docker.
   admin:create <nome> <e-mail>
           Cria um administrador (Pendente) e envia o convite por e-mail para ele definir a senha.
+  import <clientes|requisitantes> <arquivo>
+          Importa clientes ou requisitantes de .csv ou .xlsx (requisitantes recebem convite).
   help    Mostra esta ajuda.
 
 Uso: .\run.ps1 <comando>   (ou: run <comando>; Linux/macOS: ./run.sh <comando>)
@@ -153,6 +157,21 @@ function Invoke-AdminCreate {
   }
   Initialize-Database
   Invoke-Checked 'npm' (@('run', 'admin:create', '-w', '@osiris/api', '--silent', '--') + $Rest) 'Não foi possível criar o administrador.'
+}
+
+function Invoke-Import {
+  Test-Node
+  Test-Deps
+  Initialize-Env
+  if (-not $Rest -or $Rest.Count -ne 2) {
+    Stop-WithError 'Uso: .\run.ps1 import <clientes|requisitantes> <arquivo.csv|arquivo.xlsx>   (ex.: .\run.ps1 import clientes .\clientes.xlsx)'
+  }
+  # Relativo à pasta de onde o comando foi chamado; o npm roda em apps/api, então vai absoluto.
+  $file = if ([System.IO.Path]::IsPathRooted($Rest[1])) { $Rest[1] } else { Join-Path $CallerDir $Rest[1] }
+  if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { Stop-WithError "Arquivo não encontrado: $($Rest[1])" }
+  $file = (Resolve-Path -LiteralPath $file).Path
+  Initialize-Database
+  Invoke-Checked 'npm' @('run', 'import', '-w', '@osiris/api', '--silent', '--', $Rest[0], $file) 'A importação terminou com linhas recusadas (veja acima).'
 }
 
 function Invoke-Start {
@@ -217,6 +236,7 @@ try {
     'dev' { Invoke-Dev }
     'start' { Invoke-Start }
     'admin:create' { Invoke-AdminCreate }
+    'import' { Invoke-Import }
     'test' { Invoke-Test }
     'lint' { Invoke-Lint }
     'build' { Invoke-Build }

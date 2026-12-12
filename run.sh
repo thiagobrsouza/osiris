@@ -3,6 +3,7 @@
 # Uso: ./run.sh <comando>    (sem comando = help)
 set -euo pipefail
 
+CALLER_DIR="$PWD" # caminhos relativos do `import`
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
@@ -93,6 +94,8 @@ Osiris: comandos disponíveis
   build   Gera os artefatos de produção e as imagens Docker.
   admin:create <nome> <e-mail>
           Cria um administrador (Pendente) e envia o convite por e-mail para ele definir a senha.
+  import <clientes|requisitantes> <arquivo>
+          Importa clientes ou requisitantes de .csv ou .xlsx (requisitantes recebem convite).
   help    Mostra esta ajuda.
 
 Uso: ./run.sh <comando>   (Windows: .\run.ps1 <comando> ou run <comando>)
@@ -129,6 +132,19 @@ cmd_admin_create() {
   [ "$#" -ge 2 ] || fail 'Uso: ./run.sh admin:create <nome> <e-mail>   (ex.: ./run.sh admin:create "Maria Silva" maria@empresa.com.br)'
   prepare_database
   npm run admin:create -w @osiris/api --silent -- "$@" || exit 1
+}
+
+cmd_import() {
+  check_node
+  ensure_deps
+  ensure_env
+  [ "$#" -eq 2 ] || fail 'Uso: ./run.sh import <clientes|requisitantes> <arquivo.csv|arquivo.xlsx>   (ex.: ./run.sh import clientes ./clientes.xlsx)'
+  # Relativo à pasta de onde o comando foi chamado; o npm roda em apps/api, então vai absoluto.
+  case "$2" in /*) file="$2" ;; *) file="$CALLER_DIR/$2" ;; esac
+  [ -f "$file" ] || fail "Arquivo não encontrado: $2"
+  file="$(cd "$(dirname "$file")" && pwd)/$(basename "$file")"
+  prepare_database
+  npm run import -w @osiris/api --silent -- "$1" "$file" || fail 'A importação terminou com linhas recusadas (veja acima).'
 }
 
 cmd_start() {
@@ -192,6 +208,10 @@ main() {
     admin:create)
       shift
       cmd_admin_create "$@"
+      ;;
+    import)
+      shift
+      cmd_import "$@"
       ;;
     -h | --help) cmd_help ;;
     *)

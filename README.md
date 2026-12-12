@@ -64,6 +64,7 @@ Para a demonstração, o sistema já vem com catálogo, 13 ativos e 5 licenças 
 | `lint` | Linter, checagem de formatação e checagem de tipos. |
 | `build` | Build da API e do web e imagens Docker. |
 | `admin:create <nome> <e-mail>` | Cria um administrador **Pendente** e envia o convite por e-mail (ele define a própria senha; a senha nunca passa por argumento). Rodar de novo para um admin ainda pendente reenvia o convite. |
+| `import <clientes\|requisitantes> <arquivo>` | Importa de `.csv` (separador `;` ou `,`, UTF-8 ou o padrão do Excel) ou `.xlsx` (primeira aba), até 1000 linhas. Cadastra as linhas válidas e lista as recusadas com o motivo (sai com erro se houver alguma). Requisitantes recebem o convite. Colunas: clientes = `nome`, `cnpj`, `logradouro`, `notas`; requisitantes = `cnpj do cliente`, `nome`, `e-mail`, `telefone`. Também pela tela Clientes › Importar. |
 | `help` | Lista os comandos. |
 
 ## Estrutura

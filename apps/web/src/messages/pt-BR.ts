@@ -743,6 +743,32 @@ export const messages = {
     inUseTitle: 'Não é possível excluir',
     inUseList: 'Em uso por:',
   },
+  imports: {
+    open: 'Importar',
+    title: 'Importar clientes ou requisitantes',
+    description:
+      'Envie um arquivo .csv ou .xlsx (até 2 MB e 1000 linhas). A primeira linha deve ter os nomes das colunas.',
+    kind: 'O que importar',
+    kinds: { clients: 'Clientes', requesters: 'Requisitantes' },
+    columnsTitle: 'Colunas',
+    columns: {
+      clients: 'nome e cnpj (obrigatórias); logradouro e notas (opcionais).',
+      requesters:
+        'cnpj do cliente, nome e e-mail (obrigatórias); telefone (opcional). Cada requisitante recebe o convite por e-mail.',
+    },
+    file: 'Arquivo',
+    chooseFile: 'Escolha um arquivo .csv ou .xlsx.',
+    submit: 'Importar arquivo',
+    submitting: 'Importando…',
+    another: 'Importar outro arquivo',
+    summary: (created: number, total: number) =>
+      created === 1
+        ? `1 de ${total} linhas cadastrada.`
+        : `${created} de ${total} linhas cadastradas.`,
+    errorsTitle: (n: number) => (n === 1 ? '1 linha recusada' : `${n} linhas recusadas`),
+    warningsTitle: 'Avisos',
+    line: (n: number) => `Linha ${n}`,
+  },
   clients: {
     title: 'Clientes e requisitantes',
     description:

@@ -1,7 +1,16 @@
 'use client';
 
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, ArchiveRestore, Building2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import {
+  Archive,
+  ArchiveRestore,
+  Building2,
+  FileUp,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +26,7 @@ import { apiDelete, apiGet, apiPost } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useMe } from '@/lib/session';
 import { messages } from '@/messages/pt-BR';
+import { ImportDialog } from '@/features/imports/import-dialog';
 import { ClientFormDialog } from './client-form-dialog';
 import { RequestersSection } from './requesters-section';
 import { CLIENTS_QUERY_KEY, formatCnpj, type ClientsPage as Page, type ClientView } from './types';
@@ -187,6 +197,7 @@ export function ClientsPage() {
   const items = query.data?.items;
   const selected = items?.find((c) => c.id === selectedId) ?? items?.[0] ?? null;
 
+  const [importOpen, setImportOpen] = useState(false);
   const openForm = (client: ClientView | null) => {
     setEditing(client);
     setFormOpen(true);
@@ -198,9 +209,18 @@ export function ClientsPage() {
         title={t.title}
         description={t.description}
         actions={
-          <Button icon={<Plus size={16} aria-hidden />} onClick={() => openForm(null)}>
-            {t.new}
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              icon={<FileUp size={16} aria-hidden />}
+              onClick={() => setImportOpen(true)}
+            >
+              {messages.imports.open}
+            </Button>
+            <Button icon={<Plus size={16} aria-hidden />} onClick={() => openForm(null)}>
+              {t.new}
+            </Button>
+          </>
         }
       />
 
@@ -318,6 +338,7 @@ export function ClientsPage() {
         </div>
       </div>
 
+      <ImportDialog open={importOpen} onOpenChange={setImportOpen} />
       <ClientFormDialog
         client={editing}
         open={formOpen}
