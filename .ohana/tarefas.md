@@ -98,7 +98,7 @@
 
 ## Fase 12: Desejáveis (só após a Fase 11)
 
-- [ ] **T051** Importação CSV/XLSX de clientes e requisitantes (tela + `run import`) · H31 · T050.
+- [~] **T051** Importação CSV/XLSX de clientes e requisitantes (tela + `run import`) · H31 · T050.
 - [ ] **T052** Relatórios de chamados + "Gerar planilha" · H30 · T050.
 - [ ] **T053** Painel de plantão · H29 · T050.
 - [ ] **T054** Integração Zabbix · H28 · T050.

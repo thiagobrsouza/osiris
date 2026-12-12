@@ -383,3 +383,15 @@
   - OpenAPI gerado dos controllers e schemas zod, em `/api/docs/openapi.json`; em produção 401 sem login e 403 para não-admin.
 - **Alternativas consideradas:** auditar toda leitura por token (log inflado por monitoramento); executar `admin:create` com tsx (sem metadados de decorators, a injeção do Nest falha).
 - **Consequências:** novas rotas que devam aceitar token precisam de `@TokenScope`; o teste do OpenAPI falha se alguma rota ficar sem documentação.
+
+
+### ADR-039: Ajustes da Fase 11 (entrega)
+- **Data:** 2026-12-11
+- **Status:** Aceita (aprovação do responsável ao fim da Fase 11)
+- **Contexto:** detalhes dos dados de demonstração e da verificação final não definidos nas specs.
+- **Decisão:**
+  - Dados de demonstração (`prisma/demo-data.ts`) só fora de produção; cada área (inventário, chamados, GMUDs, artigos) só é populada se estiver vazia, para o `setup` repetido não duplicar nem alterar o que foi cadastrado.
+  - Três requisitantes extras (fernanda@vidaplena.test, joao@horizonte.test, luiza@aurora.test), com a mesma senha dos usuários de exemplo.
+  - `setup`/`dev` sempre completam o `.env` existente com as variáveis novas do `.env.example` (sem alterar valores), como já dizia o README.
+- **Alternativas consideradas:** recriar os dados de demonstração a cada `setup` (apagaria o que o usuário cadastrou).
+- **Consequências:** o resultado de cada história essencial está marcado em `02-funcionalidades.md`; pendências do responsável continuam as do ADR-027 (SLA e perfis extras).
