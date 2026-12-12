@@ -49,7 +49,7 @@ O `run setup` cria dados fictícios (só fora de produção). Todos usam a mesma
 | joao@horizonte.test | Requisitante | Construtora Horizonte |
 | luiza@aurora.test | Requisitante | Escola Aurora |
 
-Para a demonstração, o sistema já vem com catálogo, 13 ativos e 5 licenças (algumas vencendo ou vencidas, para os alertas), 12 chamados em todos os status, 4 GMUDs (planejada, aguardando aprovação, aprovada e executada) e 5 artigos na base de conhecimento. Cada bloco só é criado se a área ainda estiver vazia: rodar `run setup` de novo não duplica nem altera o que você cadastrou.
+Para a demonstração, o sistema já vem com catálogo, 13 ativos e 5 licenças (algumas vencendo ou vencidas, para os alertas), 12 chamados em todos os status, 4 GMUDs (planejada, aguardando aprovação, aprovada e executada) , 5 artigos na base de conhecimento e 2 plantões (esta noite e o próximo fim de semana). Cada bloco só é criado se a área ainda estiver vazia: rodar `run setup` de novo não duplica nem altera o que você cadastrou.
 
 ## Comandos da CLI (`run`)
 

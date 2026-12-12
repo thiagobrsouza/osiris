@@ -28,6 +28,8 @@ const EXPECTED: Record<Permission, [boolean, boolean, boolean, boolean]> = {
   'settings:security': [true, false, false, false],
   'apiTokens:manage': [true, false, false, false],
   'reports:read': [true, true, true, false],
+  'oncall:read': [true, true, true, false],
+  'oncall:manage': [true, true, false, false],
   'audit:read': [true, false, false, false],
   'privacy:anonymize': [true, false, false, false],
   'portal:use': [false, false, false, true],

@@ -100,8 +100,8 @@
 
 - [x] **T051** Importação CSV/XLSX de clientes e requisitantes (tela + `run import`) · H31 · T050. ✔ Importação CSV/XLSX de clientes e requisitantes: API multipart /v1/imports/{clients,requesters} (até 2 MB/1000 linhas, CSV ; ou , em UTF-8 ou Windows-1252, XLSX via read-excel-file MIT), linha a linha com relatório das recusadas, escopo de clientes, convite aos requisitantes; run import (como Sistema, caminho relativo à pasta de chamada); tela Clientes › Importar; OpenAPI documenta o upload. Testes: 2 unit, 3 integração, 2 web.
 - [x] **T052** Relatórios de chamados + "Gerar planilha" · H30 · T050. ✔ Relatórios de chamados (Configurações › Relatórios, perfis internos, escopo de clientes): visão por cliente, período (dia até 62 dias, senão mês) ou analista; chamados abertos no período, concluídos, tempo médio de resolução; top 10 assuntos; filtros de cliente/analista/datas (até 366 dias); "Gerar planilha" XLSX (Resumo, consolidação, top 10, lista de chamados) com gerador próprio sobre fflate (MIT). Testes: 1 unit (XLSX), 2 integração, 2 web.
-- [ ] **T053** Painel de plantão · H29 · T050.
-- [ ] **T054** Integração Zabbix · H28 · T050.
+- [x] **T053** Painel de plantão · H29 · T050. ✔ Painel de plantão (menu Plantão): gerente/admin cadastram janelas (início/fim até 96 h, atalhos "próxima noite 19h–7h" e "fim de semana sex 19h–seg 7h", analistas internos ativos, observações); toda a equipe interna vê "De plantão agora" (nome, telefone clicável, e-mail, até quando) e a escala dos últimos 7 e próximos 30 dias; auditado; 2 plantões nos dados de demonstração. Testes: 2 integração, 3 web.
+- [!] **T054** Integração Zabbix · H28 · T050. ⛔ Aguardando critérios do responsável (H28: "critérios detalhados quando a fase começar"): perguntas enviadas no resumo da Fase 12.
 
 ## Bloqueios e pendências do responsável
 

@@ -107,23 +107,25 @@ model User {
   createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  client           Client?           @relation("ClientRequesters", fields: [clientId], references: [id])
-  createdBy        User?             @relation("UserCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  created          User[]            @relation("UserCreatedBy")
+  client           Client?             @relation("ClientRequesters", fields: [clientId], references: [id])
+  createdBy        User?               @relation("UserCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  created          User[]              @relation("UserCreatedBy")
   clients          UserClient[]
   sessions         Session[]
   tokens           UserToken[]
   mfaRecoveryCodes MfaRecoveryCode[]
-  requestedTickets Ticket[]          @relation("TicketRequester")
-  assignedTickets  Ticket[]          @relation("TicketAssignee")
-  ownedChanges     Change[]          @relation("ChangeOwner")
-  approvalChanges  Change[]          @relation("ChangeApprover")
-  changeEvents     ChangeEvent[]     @relation("ChangeEventAuthor")
-  kbArticles       KbArticle[]       @relation("KbAuthor")
-  kbEdits          KbArticle[]       @relation("KbEditor")
+  requestedTickets Ticket[]            @relation("TicketRequester")
+  assignedTickets  Ticket[]            @relation("TicketAssignee")
+  ownedChanges     Change[]            @relation("ChangeOwner")
+  approvalChanges  Change[]            @relation("ChangeApprover")
+  changeEvents     ChangeEvent[]       @relation("ChangeEventAuthor")
+  kbArticles       KbArticle[]         @relation("KbAuthor")
+  kbEdits          KbArticle[]         @relation("KbEditor")
   ticketEvents     TicketEvent[]
-  ownedAssets      Asset[]           @relation("AssetOwner")
-  apiTokens        ApiToken[]        @relation("ApiTokenCreator")
+  ownedAssets      Asset[]             @relation("AssetOwner")
+  apiTokens        ApiToken[]          @relation("ApiTokenCreator")
+  onCallShifts     OnCallShift[]       @relation("OnCallShiftCreator")
+  onCallMembers    OnCallShiftMember[] @relation("OnCallMember")
 
   @@index([role, status])
   @@index([clientId])
@@ -614,4 +616,33 @@ model ApiTokenClient {
   @@id([tokenId, clientId])
   @@index([clientId])
   @@map("api_token_clients")
+}
+
+/// H29: janela de plantão (fora do horário comercial: 19h–7h e fins de semana) e seus analistas.
+model OnCallShift {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  startsAt    DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt      DateTime @map("ends_at") @db.Timestamptz(3)
+  notes       String?  @db.VarChar(500)
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  createdBy User?               @relation("OnCallShiftCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  members   OnCallShiftMember[]
+
+  @@index([startsAt, endsAt])
+  @@map("on_call_shifts")
+}
+
+model OnCallShiftMember {
+  shiftId String @map("shift_id") @db.Uuid
+  userId  String @map("user_id") @db.Uuid
+
+  shift OnCallShift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  user  User        @relation("OnCallMember", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([shiftId, userId])
+  @@index([userId])
+  @@map("on_call_shift_members")
 }

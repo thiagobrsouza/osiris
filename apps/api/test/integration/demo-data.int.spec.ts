@@ -31,6 +31,7 @@ describe('T049: dados de demonstração', () => {
       tickets: await prisma.ticket.count(),
       changes: await prisma.change.count(),
       articles: await prisma.kbArticle.count(),
+      shifts: await prisma.onCallShift.count(),
     });
     const first = await counts();
     expect(first).toEqual({
@@ -40,6 +41,7 @@ describe('T049: dados de demonstração', () => {
       tickets: 12,
       changes: 4,
       articles: 5,
+      shifts: 2,
     });
     await seed(prisma, options);
     expect(await counts()).toEqual(first);

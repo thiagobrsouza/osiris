@@ -4,6 +4,7 @@ import {
   KeyRound,
   LayoutDashboard,
   Monitor,
+  PhoneCall,
   RefreshCcw,
   Settings,
   Ticket,
@@ -57,6 +58,13 @@ export const SIDEBAR_ITEMS: readonly NavItem[] = [
     roles: INTERNAL,
   },
   { key: 'kb', href: '/kb', label: messages.nav.knowledgeBase, icon: BookOpen, roles: INTERNAL },
+  {
+    key: 'on-call',
+    href: '/on-call',
+    label: messages.nav.onCall,
+    icon: PhoneCall,
+    roles: INTERNAL,
+  },
 ];
 
 export const SETTINGS_ITEM: NavItem = {

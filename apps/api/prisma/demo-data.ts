@@ -575,6 +575,7 @@ export async function seedDemoData(
   await seedTickets(prisma, userId, assetIds, now);
   await seedChanges(prisma, clientId, userId, now);
   await seedArticles(prisma, userId);
+  await seedOnCall(prisma, userId, now);
 }
 
 async function seedInventory(
@@ -794,6 +795,46 @@ async function seedArticles(
     const authorId = userId(authors[index % authors.length]!);
     await prisma.kbArticle.create({
       data: { ...a, tags: [...a.tags], authorId, updatedById: authorId },
+    });
+  }
+}
+
+/** Plantões de exemplo (H29): esta noite e o próximo fim de semana, 19h–7h em Brasília. */
+async function seedOnCall(
+  prisma: PrismaClient,
+  userId: (email: string) => string,
+  now: Date,
+): Promise<void> {
+  if ((await prisma.onCallShift.count()) > 0) return;
+  const at19 = (days: number) => {
+    const d = new Date(now.getTime() + days * DAY);
+    d.setUTCHours(22, 0, 0, 0); // 19h em Brasília
+    return d;
+  };
+  const daysToFriday = (5 - new Date(now.getTime() - 3 * HOUR).getUTCDay() + 7) % 7 || 7;
+  const shifts = [
+    {
+      startsAt: at19(0),
+      endsAt: new Date(at19(0).getTime() + 12 * HOUR),
+      members: ['mariana@osiris.test'],
+      notes: 'Celular do plantão: ramal 200.',
+    },
+    {
+      startsAt: at19(daysToFriday),
+      endsAt: new Date(at19(daysToFriday).getTime() + 60 * HOUR),
+      members: ['rafael@osiris.test', 'mariana@osiris.test'],
+      notes: null,
+    },
+  ];
+  for (const shift of shifts) {
+    await prisma.onCallShift.create({
+      data: {
+        startsAt: shift.startsAt,
+        endsAt: shift.endsAt,
+        notes: shift.notes,
+        createdById: userId('gerente@osiris.test'),
+        members: { create: shift.members.map((email) => ({ userId: userId(email) })) },
+      },
     });
   }
 }

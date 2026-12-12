@@ -20,6 +20,7 @@ describe('navegação por perfil', () => {
       'changes',
       'clients',
       'kb',
+      'on-call',
     ]);
     expect(itemsFor(SIDEBAR_ITEMS, 'REQUESTER')).toEqual([]);
   });

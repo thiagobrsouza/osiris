@@ -23,6 +23,8 @@ export const PERMISSIONS = {
   'settings:security': ['ADMIN'],
   'apiTokens:manage': ['ADMIN'],
   'reports:read': ['ADMIN', 'MANAGER', 'ANALYST'],
+  'oncall:read': ['ADMIN', 'MANAGER', 'ANALYST'],
+  'oncall:manage': ['ADMIN', 'MANAGER'],
   'audit:read': ['ADMIN'],
   'privacy:anonymize': ['ADMIN'],
   'portal:use': ['REQUESTER'],
