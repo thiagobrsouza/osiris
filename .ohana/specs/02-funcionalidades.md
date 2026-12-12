@@ -295,7 +295,10 @@ Legenda de prioridade: **E** = essencial (lista acima) · **O** = objetivo da sp
 **H28 (D): Integração Zabbix.** Trigger do Zabbix → notificação ao cliente com opções "Reconhecer" ou "Abrir chamado" (abre no Osiris). Critérios detalhados quando a fase começar.
 
 **H29 (D): Painel de plantão.** Gerente/admin define janelas de plantão (19h–7h e fins de semana) e os analistas de cada janela; painel mostra quem está de plantão agora.
+- ✅ **Resultado (Fase 12, T053):** atendido (detalhes no ADR-040). Provas: on-call.int; tela on-call.
 
 **H30 (D): Relatórios de chamados.** Conforme a tela "Relatórios": visão por cliente, por período ou por analista; chamados no período, concluídos, tempo médio; "Gerar planilha" (XLSX). Top 10 solicitações.
+- ✅ **Resultado (Fase 12, T052):** atendido, sem SLA (ADR-027, ADR-040). Provas: reports.int, xlsx.spec; tela reports.
 
 **H31 (D): Importação CSV/XLSX.** Clientes e requisitantes por arquivo, pela tela e por `run import` (ADR-022), com relatório de linhas com erro e convite aos requisitantes importados.
+- ✅ **Resultado (Fase 12, T051):** atendido (ADR-040). Provas: imports.int, spreadsheet.spec; tela imports.

@@ -395,3 +395,17 @@
   - `setup`/`dev` sempre completam o `.env` existente com as variáveis novas do `.env.example` (sem alterar valores), como já dizia o README.
 - **Alternativas consideradas:** recriar os dados de demonstração a cada `setup` (apagaria o que o usuário cadastrou).
 - **Consequências:** o resultado de cada história essencial está marcado em `02-funcionalidades.md`; pendências do responsável continuam as do ADR-027 (SLA e perfis extras).
+
+
+### ADR-040: Ajustes da Fase 12 (desejáveis)
+- **Data:** 2026-12-12
+- **Status:** Aceita (aprovação do responsável ao fim da Fase 12)
+- **Contexto:** detalhes de importação, relatórios e plantão não definidos nas specs; Zabbix depende de critérios do responsável.
+- **Decisão:**
+  - Importação (H31): `.csv` (`;` ou `,`, UTF-8 ou Windows-1252) ou `.xlsx` (primeira aba), até 2 MB e 1000 linhas; cabeçalhos sem diferença de acento/maiúsculas. Linha a linha: válidas cadastradas, recusadas com linha e motivo (repetido no arquivo, já cadastrado, cliente arquivado ou fora do escopo, campo inválido). CNPJ numérico do Excel tem zeros à esquerda completados. `run import` roda como Sistema (sem restrição de clientes), aceita caminho relativo à pasta de chamada e sai com erro se houver linha recusada.
+  - Bibliotecas (MIT): `read-excel-file` (leitura XLSX) e `fflate` (gerador XLSX próprio); `write-excel-file` recusado por vulnerabilidades.
+  - Relatórios (H30): chamados abertos no período (até 366 dias, fuso de Brasília); concluídos = resolvidos/fechados entre eles; tempo médio = média do tempo de resolução dos concluídos; visão por período agrupa por dia até 62 dias, senão por mês; "Top 10 solicitações" = assuntos mais frequentes (sem diferença de maiúsculas/espaços). Acesso dos três perfis internos, no escopo de clientes; aba Relatórios em Configurações; planilha com Resumo, consolidação, Top 10 e lista de chamados. Sem SLA (ADR-027).
+  - Plantão (H29): item "Plantão" no menu; janelas com início/fim livres (até 96 h), atalhos 19h–7h e sex 19h–seg 7h, sem bloqueio em horário comercial (feriados); qualquer usuário interno ativo pode ser escalado; gerente/admin editam, toda a equipe interna consulta "De plantão agora" (nome, telefone, e-mail) e a escala dos últimos 7 e próximos 30 dias; ações auditadas.
+  - Zabbix (H28/T054): bloqueado até o responsável definir os critérios (canal de aviso, destinatários, vínculo host→cliente, autenticação do webhook, tratamento da recuperação).
+- **Alternativas consideradas:** importação tudo-ou-nada (uma linha ruim travaria o arquivo inteiro); escala semanal recorrente no plantão (não cobre trocas e feriados).
+- **Consequências:** novas rotas de upload ficam documentadas no OpenAPI como multipart; o gerador XLSX (`common/spreadsheet/xlsx.ts`) serve a futuras exportações.

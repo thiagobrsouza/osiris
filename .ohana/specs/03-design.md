@@ -24,7 +24,7 @@ Usar os do modelo
 
 ## Navegação principal
 
-Usuários internos: barra lateral recolhível (240 px / 72 px; gaveta abaixo de 768 px) com Dashboard, Chamados, Ativos, Licenças, GMUDs, Clientes, Base de conhecimento e Configurações; Configurações tem abas (Usuários, Definições de alerta, Definições de tickets, Segurança, Tokens de API, Auditoria, Meu perfil; Relatórios na fase de desejáveis), conforme o perfil. Requisitantes: portal sem barra lateral (Meus chamados, Abrir chamado, Meu perfil). Ver ADR-027.
+Usuários internos: barra lateral recolhível (240 px / 72 px; gaveta abaixo de 768 px) com Dashboard, Chamados, Ativos, Licenças, GMUDs, Clientes, Base de conhecimento, Plantão e Configurações; Configurações tem abas (Usuários, Definições de alerta, Definições de tickets, Segurança, Tokens de API, Relatórios, Auditoria, Meu perfil), conforme o perfil (ADR-040). Requisitantes: portal sem barra lateral (Meus chamados, Abrir chamado, Meu perfil). Ver ADR-027.
 
 ## Conjunto de ícones
 
