@@ -114,6 +114,7 @@ describe('SettingsTabs', () => {
     expect(links.map((l) => l.textContent)).toEqual([
       'Definições de alerta',
       'Definições de tickets',
+      'Relatórios',
       'Meu perfil',
     ]);
     expect(screen.getByRole('link', { name: 'Definições de tickets' })).toHaveAttribute(

@@ -18,6 +18,7 @@ import { UsersModule } from './modules/users/users.module';
 import { ClientsModule } from './modules/clients/clients.module';
 import { RequestersModule } from './modules/requesters/requesters.module';
 import { ImportsModule } from './modules/imports/imports.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
 import { TicketsModule } from './modules/tickets/tickets.module';
 import { AssetsModule } from './modules/assets/assets.module';
@@ -93,6 +94,7 @@ export const LOG_REDACT_PATHS = [
     ClientsModule,
     RequestersModule,
     ImportsModule,
+    ReportsModule,
     PrivacyModule,
     TicketsModule,
     InboundMailModule,

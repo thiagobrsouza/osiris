@@ -94,6 +94,12 @@ export const SETTINGS_TABS: readonly NavItem[] = [
     label: messages.settingsTabs.apiTokens,
     roles: ['ADMIN'],
   },
+  {
+    key: 'reports',
+    href: '/settings/reports',
+    label: messages.settingsTabs.reports,
+    roles: INTERNAL,
+  },
   { key: 'audit', href: '/settings/audit', label: messages.settingsTabs.audit, roles: ['ADMIN'] },
   { key: 'profile', href: '/profile', label: messages.settingsTabs.profile, roles: INTERNAL },
 ];

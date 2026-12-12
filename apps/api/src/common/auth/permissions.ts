@@ -22,6 +22,7 @@ export const PERMISSIONS = {
   'settings:system': ['ADMIN', 'MANAGER'],
   'settings:security': ['ADMIN'],
   'apiTokens:manage': ['ADMIN'],
+  'reports:read': ['ADMIN', 'MANAGER', 'ANALYST'],
   'audit:read': ['ADMIN'],
   'privacy:anonymize': ['ADMIN'],
   'portal:use': ['REQUESTER'],

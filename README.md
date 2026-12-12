@@ -2,7 +2,7 @@
 
 Sistema web para controle de chamados, inventário de ativos e licenças, GMUDs e base de conhecimento, voltado a equipes de NOC que atendem vários clientes.
 
-Funcionalidades: chamados (portal do requisitante, fila do analista, e-mail de ida e volta, automação por inatividade e tempo de resolução), clientes e requisitantes, inventário de ativos e licenças com alertas de vencimento, GMUD com aprovação, base de conhecimento, auditoria de 7 dias, MFA, LGPD (anonimização) e API com tokens.
+Funcionalidades: chamados (portal do requisitante, fila do analista, e-mail de ida e volta, automação por inatividade e tempo de resolução), clientes e requisitantes, inventário de ativos e licenças com alertas de vencimento, GMUD com aprovação, base de conhecimento, auditoria de 7 dias, relatórios com planilha (XLSX), importação de clientes e requisitantes, MFA, LGPD (anonimização) e API com tokens.
 
 > Especificação em `.ohana/specs/`, decisões em `.ohana/decisoes.md`, plano técnico em `.ohana/plano.md` e andamento em `.ohana/tarefas.md`.
 

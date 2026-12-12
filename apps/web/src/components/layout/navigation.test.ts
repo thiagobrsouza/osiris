@@ -31,11 +31,17 @@ describe('navegação por perfil', () => {
       'tickets',
       'security',
       'api-tokens',
+      'reports',
       'audit',
       'profile',
     ]);
-    expect(keys(itemsFor(SETTINGS_TABS, 'MANAGER'))).toEqual(['email', 'tickets', 'profile']);
-    expect(keys(itemsFor(SETTINGS_TABS, 'ANALYST'))).toEqual(['profile']);
+    expect(keys(itemsFor(SETTINGS_TABS, 'MANAGER'))).toEqual([
+      'email',
+      'tickets',
+      'reports',
+      'profile',
+    ]);
+    expect(keys(itemsFor(SETTINGS_TABS, 'ANALYST'))).toEqual(['reports', 'profile']);
   });
 
   it('portal só para requisitante', () => {
